@@ -50,7 +50,12 @@ abstract public class NutritionConditionBase : ICondition {
       }
       JsonObject inMeal = c.Attributes?["nutritionPropsWhenInMeal"];
       if (inMeal?.Exists == true) {
-        return inMeal.AsObject<FoodNutritionProperties>();
+        try {
+          return inMeal.AsObject<FoodNutritionProperties>();
+        } catch (JsonSerializationException e) {
+          GourmandSystem.Logger.Warning(
+              $"Failed to deserialize nutritionPropsWhenInMeal property for {c.Code}. Treating it as an uncookable food instead. Invalid json: {inMeal}. Exception: {e.Message}");
+        }
       }
     }
     return c.NutritionProps;
