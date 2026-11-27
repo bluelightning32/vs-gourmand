@@ -7,6 +7,7 @@
     <IsPackable>false</IsPackable>
     <TestingPlatformDotnetTestSupport>false</TestingPlatformDotnetTestSupport>
     <RunSettingsFilePath>test.runsettings</RunSettingsFilePath>
+    <RootNamespace>Gourmand.Test</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -34,7 +35,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../gourmand.csproj">
+    <ProjectReference Include="../src/gourmand.csproj">
       <Targets>Build</Targets>
     </ProjectReference>
     <ResourcesPath Include="../resources"/>

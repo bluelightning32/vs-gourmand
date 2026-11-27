@@ -31,7 +31,6 @@
             https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props#targetframework
         -->
         <TargetFramework>net10.0</TargetFramework>
-        <DefaultItemExcludes>$(DefaultItemExcludes);test/**</DefaultItemExcludes>
     </PropertyGroup>
     
     <!-- The ItemGroup element is required to set any item (a kind of
@@ -110,13 +109,13 @@
           Mark all files in the resources directory for packaging into the zip
           file, except for .svg files, because Vintage Story would ignore them
           and use the pngs even if they were copied. -->
-        <Package Include="resources/**" Exclude="**/*.svg">
+        <Package Include="../resources/**" Exclude="**/*.svg">
             <!--
                 The metadata expression is evaluated for each file matched
                 above. The %(RecursiveDir) holds the directory matched by "**"
                 above. The %(filename) and %(extension) hold the suffix of the
                 matched path. The entire expression ends up creating the matched
-                path, minus the resources/ prefix.
+                path, minus the ../resources/ prefix.
 
                 The RecursiveDir and the other item metadata is documented at:
                 https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild-well-known-item-metadata?view=vs-2022
@@ -170,7 +169,7 @@
             commands in the game.
             -->
         <ItemGroup>
-            <ModInfo Include="resources/mod*" Exclude="resources/*.svg"/>
+            <ModInfo Include="../resources/modinfo.json"/>
         </ItemGroup>
         <Copy
             SourceFiles="@(Modinfo)"
@@ -207,7 +206,7 @@
         <ZipDirectory DestinationFile="$(OutputPath)$(TargetName).zip"
             SourceDirectory="$(IntermediateOutputPath)zip"
             Overwrite="true" />
-        <JsonPeek ContentPath="resources/modinfo.json" Query="$.version">
+        <JsonPeek ContentPath="../resources/modinfo.json" Query="$.version">
             <Output TaskParameter="Result" PropertyName="Version" />
         </JsonPeek>
         <Message Importance="high" Text="Creating $(TargetName)_$(Version).zip" />
