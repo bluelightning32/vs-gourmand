@@ -85,16 +85,14 @@ class BlockMealPatch {
       __state = new(true);
       return true;
     }
-    return __instance.WalkBlockBehaviors(
+    __state = __instance.WalkBlockBehaviors(
         true,
         (BlockBehavior behavior, ref bool result, ref EnumHandling handled) => {
-          bool behaviorResult = behavior.OnBlockInteractStart(
-              world, byPlayer, blockSel, ref handled);
-          if (handled != EnumHandling.PassThrough) {
-            result &= behaviorResult;
-          }
-        },
-        out __state, out __result);
+          result &= behavior.OnBlockInteractStart(world, byPlayer, blockSel,
+                                                  ref handled);
+        });
+    __result = __state.Result;
+    return __state.ShouldRunDefault;
   }
 
   [HarmonyPostfix]
@@ -102,7 +100,7 @@ class BlockMealPatch {
   public static void OnBlockInteractStartPostfix(
       BlockMeal __instance, ref bool __result, BehaviorResult<bool> __state,
       IWorldAccessor world, IPlayer byPlayer, BlockSelection blockSel) {
-    if (__state.Handled == EnumHandling.Handled) {
+    if (__state.ShouldUseResult) {
       __result &= __state.Result;
     }
   }
@@ -122,16 +120,14 @@ class BlockMealPatch {
       __state = new(true);
       return true;
     }
-    return __instance.WalkBlockBehaviors(
+    __state = __instance.WalkBlockBehaviors(
         true,
         (BlockBehavior behavior, ref bool result, ref EnumHandling handled) => {
-          bool behaviorResult = behavior.OnBlockInteractStep(
-              secondsUsed, world, byPlayer, blockSel, ref handled);
-          if (handled != EnumHandling.PassThrough) {
-            result &= behaviorResult;
-          }
-        },
-        out __state, out __result);
+          result &= behavior.OnBlockInteractStep(secondsUsed, world, byPlayer,
+                                                 blockSel, ref handled);
+        });
+    __result = __state.Result;
+    return __state.ShouldRunDefault;
   }
 
   [HarmonyPostfix]
@@ -141,7 +137,7 @@ class BlockMealPatch {
                              BehaviorResult<bool> __state, float secondsUsed,
                              IWorldAccessor world, IPlayer byPlayer,
                              BlockSelection blockSel) {
-    if (__state.Handled == EnumHandling.Handled) {
+    if (__state.ShouldUseResult) {
       __result &= __state.Result;
     }
   }
@@ -158,13 +154,13 @@ class BlockMealPatch {
       // extra level of calling behaviors in that case.
       return true;
     }
-    return __instance.WalkBlockBehaviors(
+    BehaviorResult<bool> result = __instance.WalkBlockBehaviors(
         true,
         (BlockBehavior behavior, ref bool result, ref EnumHandling handled) => {
           behavior.OnBlockInteractStop(secondsUsed, world, byPlayer, blockSel,
                                        ref handled);
-        },
-        out BehaviorResult<bool> unused, out bool unused2);
+        });
+    return result.ShouldRunDefault;
   }
 
   [HarmonyPrefix]
@@ -175,17 +171,17 @@ class BlockMealPatch {
                                               BlockEntityContainer be,
                                               ItemSlot slot, IPlayer byPlayer,
                                               BlockSelection blockSel) {
-    return __instance.WalkCollectibleBehaviors(
-        false,
-        (CollectibleBehavior behavior, ref bool result,
-         ref EnumHandling handled) => {
+    __state = __instance.WalkCollectibleBehaviors(
+        false, (CollectibleBehavior behavior, ref bool result,
+                ref EnumHandling handled) => {
           if (behavior is IContainedInteractable interactable) {
             result |= interactable.OnContainedInteractStart(be, slot, byPlayer,
                                                             blockSel);
             handled = EnumHandling.Handled;
           }
-        },
-        out __state, out __result);
+        });
+    __result = __state.Result;
+    return __state.ShouldRunDefault;
   }
 
   [HarmonyPostfix]
@@ -195,7 +191,7 @@ class BlockMealPatch {
                                   BehaviorResult<bool> __state,
                                   BlockEntityContainer be, ItemSlot slot,
                                   IPlayer byPlayer, BlockSelection blockSel) {
-    if (__state.Handled == EnumHandling.Handled) {
+    if (__state.ShouldUseResult) {
       __result |= __state.Result;
     }
   }
@@ -207,17 +203,17 @@ class BlockMealPatch {
                           out BehaviorResult<bool> __state, float secondsUsed,
                           BlockEntityContainer be, ItemSlot slot,
                           IPlayer byPlayer, BlockSelection blockSel) {
-    return __instance.WalkCollectibleBehaviors(
-        false,
-        (CollectibleBehavior behavior, ref bool result,
-         ref EnumHandling handled) => {
+    __state = __instance.WalkCollectibleBehaviors(
+        false, (CollectibleBehavior behavior, ref bool result,
+                ref EnumHandling handled) => {
           if (behavior is IContainedInteractable interactable) {
             result |= interactable.OnContainedInteractStep(
                 secondsUsed, be, slot, byPlayer, blockSel);
             handled = EnumHandling.Handled;
           }
-        },
-        out __state, out __result);
+        });
+    __result = __state.Result;
+    return __state.ShouldRunDefault;
   }
 
   [HarmonyPostfix]
@@ -226,7 +222,7 @@ class BlockMealPatch {
       BlockMeal __instance, ref bool __result, BehaviorResult<bool> __state,
       float secondsUsed, BlockEntityContainer be, ItemSlot slot,
       IPlayer byPlayer, BlockSelection blockSel) {
-    if (__state.Handled == EnumHandling.Handled) {
+    if (__state.ShouldUseResult) {
       __result |= __state.Result;
     }
   }
@@ -238,17 +234,16 @@ class BlockMealPatch {
                                              BlockEntityContainer be,
                                              ItemSlot slot, IPlayer byPlayer,
                                              BlockSelection blockSel) {
-    return __instance.WalkCollectibleBehaviors(
-        false,
-        (CollectibleBehavior behavior, ref bool result,
-         ref EnumHandling handled) => {
+    BehaviorResult<bool> result = __instance.WalkCollectibleBehaviors(
+        false, (CollectibleBehavior behavior, ref bool result,
+                ref EnumHandling handled) => {
           if (behavior is IContainedInteractable interactable) {
             interactable.OnContainedInteractStop(secondsUsed, be, slot,
                                                  byPlayer, blockSel);
-            handled |= EnumHandling.Handled;
+            handled = EnumHandling.Handled;
           }
-        },
-        out BehaviorResult<bool> unused, out bool unused2);
+        });
+    return result.ShouldRunDefault;
   }
 
   [HarmonyPrefix]
@@ -259,14 +254,15 @@ class BlockMealPatch {
                       ItemSlot slot, EntityAgent byEntity,
                       BlockSelection blockSel, EntitySelection entitySel,
                       bool firstEvent, ref EnumHandHandling handHandling) {
-    return __instance.WalkCollectibleBehaviors(
+    __state = __instance.WalkCollectibleBehaviors(
         EnumHandHandling.NotHandled,
         (CollectibleBehavior behavior, ref EnumHandHandling result,
          ref EnumHandling handled) => {
           behavior.OnHeldInteractStart(slot, byEntity, blockSel, entitySel,
                                        firstEvent, ref result, ref handled);
-        },
-        out __state, out handHandling);
+        });
+    handHandling = __state.Result;
+    return __state.ShouldRunDefault;
   }
 
   [HarmonyPostfix]
@@ -276,7 +272,7 @@ class BlockMealPatch {
       ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel,
       EntitySelection entitySel, bool firstEvent,
       ref EnumHandHandling handHandling) {
-    if (__state.Handled == EnumHandling.Handled) {
+    if (__state.ShouldUseResult) {
       handHandling = __state.Result;
     }
   }
@@ -289,17 +285,14 @@ class BlockMealPatch {
                                         EntityAgent byEntity,
                                         BlockSelection blockSel,
                                         EntitySelection entitySel) {
-    return __instance.WalkCollectibleBehaviors(
-        true,
-        (CollectibleBehavior behavior, ref bool result,
-         ref EnumHandling handled) => {
-          bool behaviorResult = behavior.OnHeldInteractStep(
+    __state = __instance.WalkCollectibleBehaviors(
+        true, (CollectibleBehavior behavior, ref bool result,
+               ref EnumHandling handled) => {
+          result &= behavior.OnHeldInteractStep(
               secondsUsed, slot, byEntity, blockSel, entitySel, ref handled);
-          if (handled != EnumHandling.PassThrough) {
-            result &= behaviorResult;
-          }
-        },
-        out __state, out __result);
+        });
+    __result = __state.Result;
+    return __state.ShouldRunDefault;
   }
 
   [HarmonyPostfix]
@@ -308,7 +301,7 @@ class BlockMealPatch {
       BlockMeal __instance, ref bool __result, BehaviorResult<bool> __state,
       float secondsUsed, ItemSlot slot, EntityAgent byEntity,
       BlockSelection blockSel, EntitySelection entitySel) {
-    if (__state.Handled == EnumHandling.Handled) {
+    if (__state.ShouldUseResult) {
       __result = __state.Result;
     }
   }
@@ -319,14 +312,13 @@ class BlockMealPatch {
                                         ItemSlot slot, EntityAgent byEntity,
                                         BlockSelection blockSel,
                                         EntitySelection entitySel) {
-    return __instance.WalkCollectibleBehaviors(
-        true,
-        (CollectibleBehavior behavior, ref bool result,
-         ref EnumHandling handled) => {
+    BehaviorResult<bool> result = __instance.WalkCollectibleBehaviors(
+        true, (CollectibleBehavior behavior, ref bool result,
+               ref EnumHandling handled) => {
           behavior.OnHeldInteractStop(secondsUsed, slot, byEntity, blockSel,
                                       entitySel, ref handled);
-        },
-        out BehaviorResult<bool> unused, out bool unused2);
+        });
+    return result.ShouldRunDefault;
   }
 
   [HarmonyPrefix]
@@ -335,10 +327,9 @@ class BlockMealPatch {
       BlockMeal __instance, ref WorldInteraction[] __result,
       out BehaviorResult<WorldInteraction[]> __state, BlockEntityContainer be,
       ItemSlot slot, IPlayer byPlayer, BlockSelection blockSel) {
-    return __instance.WalkCollectibleBehaviors(
-        null,
-        (CollectibleBehavior behavior, ref WorldInteraction[] result,
-         ref EnumHandling handled) => {
+    __state = __instance.WalkCollectibleBehaviors(
+        null, (CollectibleBehavior behavior, ref WorldInteraction[] result,
+               ref EnumHandling handled) => {
           if (behavior is IContainedInteractable interactable) {
             WorldInteraction[] interactions =
                 interactable.GetContainedInteractionHelp(be, slot, byPlayer,
@@ -349,8 +340,9 @@ class BlockMealPatch {
               handled = EnumHandling.Handled;
             }
           }
-        },
-        out __state, out __result);
+        });
+    __result = __state.Result;
+    return __state.ShouldRunDefault;
   }
 
   [HarmonyPostfix]
@@ -359,7 +351,7 @@ class BlockMealPatch {
       BlockMeal __instance, ref WorldInteraction[] __result,
       BehaviorResult<WorldInteraction[]> __state, BlockEntityContainer be,
       ItemSlot slot, IPlayer byPlayer, BlockSelection blockSel) {
-    if (__state.Handled == EnumHandling.Handled) {
+    if (__state.ShouldUseResult) {
       __result =
           __result == null ? __state.Result : __result.Append(__state.Result);
     }

@@ -17,28 +17,27 @@ public static class WalkBehaviorExtension {
   /// </summary>
   /// <param name="block">the block to traverse</param>
   /// <param name="initialResult">the value to initialize the result in the
-  /// state</param> <param name="callBehavior">delegate to run on every behavior
+  /// state</param>
+  /// <param name="callBehavior">delegate to run on every behavior
   /// on the block (unless handled says to end the traversal early)</param>
-  /// <param name="state">the final result and handling</param>
-  /// <returns>true if the default action should be run.</returns>
-  public static bool
+  /// <returns>the result of the behaviors</returns>
+  public static BehaviorResult<T>
   WalkBlockBehaviors<T>(this Block block, T initialResult,
-                        BlockBehaviorDelegate<T> callBehavior,
-                        out BehaviorResult<T> state, out T result) {
-    state = new(initialResult);
+                        BlockBehaviorDelegate<T> callBehavior) {
+    BehaviorResult<T> state = new(initialResult);
     foreach (BlockBehavior behavior in block.BlockBehaviors) {
       EnumHandling behaviorHandled = EnumHandling.PassThrough;
-      callBehavior(behavior, ref state.Result, ref behaviorHandled);
+      T tempResult = state.Result;
+      callBehavior(behavior, ref tempResult, ref behaviorHandled);
       if (behaviorHandled != EnumHandling.PassThrough) {
         state.Handled = behaviorHandled;
+        state.Result = tempResult;
       }
       if (behaviorHandled == EnumHandling.PreventSubsequent) {
-        result = state.Result;
-        return false;
+        return state;
       }
     }
-    result = state.Result;
-    return state.Handled != EnumHandling.PreventDefault;
+    return state;
   }
 
   /// <summary>
@@ -47,28 +46,27 @@ public static class WalkBehaviorExtension {
   /// </summary>
   /// <param name="collectible">the block to traverse</param>
   /// <param name="initialResult">the value to initialize the result in the
-  /// state</param> <param name="callBehavior">delegate to run on every behavior
+  /// state</param>
+  /// <param name="callBehavior">delegate to run on every behavior
   /// on the block (unless handled says to end the traversal early)</param>
-  /// <param name="state">the final result and handling</param>
-  /// <returns>true if the default action should be run.</returns>
-  public static bool
+  /// <returns>the result of the behaviors</returns>
+  public static BehaviorResult<T>
   WalkCollectibleBehaviors<T>(this CollectibleObject collectible,
                               T initialResult,
-                              CollectibleBehaviorDelegate<T> callBehavior,
-                              out BehaviorResult<T> state, out T result) {
-    state = new(initialResult);
+                              CollectibleBehaviorDelegate<T> callBehavior) {
+    BehaviorResult<T> state = new(initialResult);
     foreach (CollectibleBehavior behavior in collectible.CollectibleBehaviors) {
       EnumHandling behaviorHandled = EnumHandling.PassThrough;
-      callBehavior(behavior, ref state.Result, ref behaviorHandled);
+      T tempResult = state.Result;
+      callBehavior(behavior, ref tempResult, ref behaviorHandled);
       if (behaviorHandled != EnumHandling.PassThrough) {
         state.Handled = behaviorHandled;
+        state.Result = tempResult;
       }
       if (behaviorHandled == EnumHandling.PreventSubsequent) {
-        result = state.Result;
-        return false;
+        return state;
       }
     }
-    result = state.Result;
-    return state.Handled != EnumHandling.PreventDefault;
+    return state;
   }
 }

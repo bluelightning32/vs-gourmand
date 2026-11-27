@@ -7,4 +7,9 @@ public struct BehaviorResult<T> {
   public EnumHandling Handled = EnumHandling.PassThrough;
 
   public BehaviorResult(T defaultResult) { Result = defaultResult; }
+
+  public readonly bool ShouldRunDefault =>
+      Handled == EnumHandling.Handled || Handled == EnumHandling.PassThrough;
+
+  public readonly bool ShouldUseResult => Handled != EnumHandling.PassThrough;
 }
