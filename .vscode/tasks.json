@@ -35,7 +35,7 @@
         "build",
         "-c",
         "Debug",
-        "-target:dllonly"
+        "-p:SkipPackage=true"
       ]
     },
     {

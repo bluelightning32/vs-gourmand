@@ -1,0 +1,180 @@
+<!-- Set the default target to be the custom "Package" target. This way when
+dotnet build is invoked as follows, it creates the zip file.
+    dotnet build -c Release
+
+Without this attribute the default target would be "Build", which does not
+create the zip file.
+
+The build target can be overridden on the command line with the -target option.
+For example, the following builds the "Build" target, which skips the "Package"
+target:
+    dotnet build gourmand.csproj -target:build -c Debug
+
+By default dotnet will build the sln instead of the csproj. To build everything
+except the zip, use:
+    dotnet build -p:SkipPackage=true -c Debug
+-->
+<Project DefaultTargets="Package">
+    <!-- Explicitly import the SDK so that the CoreCompile target from the SDK
+    can be overwritten. -->
+    <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+    <!-- The PropertyGroup element is required to set any property (a kind of
+    variable). -->
+    <PropertyGroup>
+        <!-- The property name is given as the element name, and the property
+        value is the element value. Any property name can be used.
+
+        However, the TargetFramework property has a special meaning. It would control
+        which framework version the dll is linked against, except this project will not
+        build anything. The SDK (used for building the zip) still requires setting the
+        TargetFramework though.
+        https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props#targetframework
+        -->
+        <TargetFramework>net10.0</TargetFramework>
+
+        <!-- Building zip.dll is disabled by overwriting the CoreCompile target.
+        Copying the non-existent zip.dll to the bin directory must also be
+        disabled to prevent an error message. -->
+        <CopyBuildOutputToOutputDirectory>false</CopyBuildOutputToOutputDirectory>
+        <!-- Prevent creating zip.deps.json in bin/ -->
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+    </PropertyGroup>
+
+    <!-- Finish importing the SDK. This must appear after the TargetFramework
+    definition above. -->
+    <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+    <!-- Disable the compilation step to disable generating zip.dll in the obj
+    directory. -->
+    <Target Name="CoreCompile" />
+
+    <!-- The ItemGroup element is required to set any item (a kind of
+         variable that holds a filename list). -->
+    <ItemGroup>
+        <!-- Add a reference to the main dll so that it gets resolved. -->
+        <ProjectReference Include="../src/*.csproj">
+            <Targets>Build</Targets>
+        </ProjectReference>
+
+        <!-- Import the JsonPeek Nuget package, because it provides the JsonPeek
+        build task that is used later. -->
+        <PackageReference Include="JsonPeek" Version="1.2.0" />
+
+        <!-- Generate a list of files that are currently in the zip output
+        folder. Some of these may be stale files that should be deleted, some are still
+        valid, and some need to be updated. The IncrementalClean target will eventually
+        delete the stale files, but this ItemGroup is evaluated before that target
+        runs, so it can see them. Targets can list these files as inputs, so that the
+        IncrementalClean target runs first deletes the stale files.
+        -->
+        <ExistingFiles Include="$(IntermediateOutputPath)/zip/**"
+            Exclude="@(Package->'$(IntermediateOutputPath)/zip/%(Dest)')" />
+
+        <!-- Store the list of files to package in a zip file in the @(Package)
+        item. "Package" is a custom item (not a standard item name). The item value
+        contains the files to copy. Each value should also have the Dest metadata set
+        (custom metadata name) to point to the folder to copy the file to.
+
+        Mark all files in the resources directory for packaging into the zip file. -->
+        <Package Include="../resources/**">
+            <!-- The metadata expression is evaluated for each file matched
+            above. The %(RecursiveDir) holds the directory matched by "**"
+            above. The %(filename) and %(extension) hold the suffix of the
+            matched path. The entire expression ends up creating the matched
+            path, minus the ../resources/ prefix.
+
+            The RecursiveDir and the other item metadata is documented at:
+            https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild-well-known-item-metadata?view=vs-2022
+            -->
+            <Dest>%(RecursiveDir)/%(filename)%(extension)</Dest>
+        </Package>
+    </ItemGroup>
+
+    <Target Name="RedirectCopyLocalFiles" AfterTargets="ResolveReferences">
+        <ItemGroup>
+            <!-- Include all directly referenced projects (from the
+            ProjectReference element) in the Package item group.
+
+            ReferenceCopyLocalPaths contains the paths to the project
+            references. They were resolved in the ResolveReferences target,
+            hence the AfterTargets attribute on this target. The copy task that
+            reads the Package item group expects the Dest field to be set on
+            each element to where it should be copied relative to the zip
+            temporary directory. -->
+            <Package Include="@(ReferenceCopyLocalPaths)">
+                <Dest>%(filename)%(extension)</Dest>
+            </Package>
+
+            <!-- The copying will be done later by an explicit Copy task. Remove
+            the files from ReferenceCopyLocalPaths so that MSBuild does NOT copy
+            them to bin\. -->
+            <ReferenceCopyLocalPaths Remove="@(Package)" />
+        </ItemGroup>
+
+        <!-- Read all top level fields of the modinfo.json file and store them
+        in the ModInfo item group. -->
+        <JsonPeek ContentPath="../resources/modinfo.json" Query="$">
+            <Output TaskParameter="Result" ItemName="ModInfo" />
+        </JsonPeek>
+
+        <!-- Extract the fields from the json item into regular properties. -->
+        <PropertyGroup>
+            <Version>%(ModInfo.version)</Version>
+            <ModId>%(ModInfo.modid)</ModId>
+        </PropertyGroup>
+
+        <ItemGroup>
+
+            <!-- Skip copying the pdb debug info files. Also skip copying any
+            svg files, because Vintage Story will not render them. -->
+            <FilteredPackage Include="@(Package)"
+                Condition="'%(Extension)' != '.pdb' and '%(Extension)' != '.svg'" />
+
+            <!-- Register all the files that will be created by the later
+            Package task. The build system will add these filenames to
+            zip.csproj.FileListAbsolute.txt, so that if the build is ever
+            updated to stop creating those files, they will be deleted by the
+            IncrementalClean step. Also `dotnet build` will delete them.
+
+            The @(property->'transform) syntax is a transform modifier.
+            https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild-transforms?view=vs-2022
+            -->
+            <FileWrites
+                Include="@(FilteredPackage->'$(IntermediateOutputPath)/zip/%(Dest)')" />
+
+            <FileWrites
+                Include="$(OutputPath)$(ModId)_$(Version).zip" />
+        </ItemGroup>
+    </Target>
+
+    <!--
+      Note that .cs files inside the directory are automatically compiled and
+      included in the dll, as documented at:
+    https://learn.microsoft.com/en-us/dotnet/core/project-sdk/overview#default-includes-and-excludes
+    -->
+
+    <!-- Create a zip file for the mod. The Inputs attribute says to only run
+    this target if any of the files to store in the zip have changed, or if the
+    zip folder contains stale files that the IncrementalClean step will delete
+    (and thus the zip file needs to be regenerated without the stale files).
+    -->
+    <Target Name="Package"
+        DependsOnTargets="Build"
+        Condition="'$(SkipPackage)' != 'true'"
+        Inputs="@(Package);@(ExistingFiles)"
+        Outputs="$(OutputPath)$(ModId)_$(Version).zip">
+
+        <!-- Copy the files to zip into a temporary directory. Use the %(Dest)
+        metadata property on each file as the path inside of the temporary
+        directory. Skip copying unchanged files to speed up the build. -->
+        <Copy
+            SourceFiles="@(FilteredPackage)"
+            DestinationFiles="@(FilteredPackage->'$(IntermediateOutputPath)zip/%(Dest)')"
+            SkipUnchangedFiles="true" />
+        <Message Importance="high" Text="Creating $(ModId)_$(Version).zip" />
+        <ZipDirectory DestinationFile="$(OutputPath)$(ModId)_$(Version).zip"
+            SourceDirectory="$(IntermediateOutputPath)zip"
+            Overwrite="true" />
+    </Target>
+</Project>

@@ -62,10 +62,4 @@
       DestinationFiles="$(OutputPath)modinfo.json"
       SkipUnchangedFiles="true"/>
   </Target>
-
-  <!--
-    Add an empty target so that DllOnly builds just the main dll when run for
-    the solution. -->
-  <Target Name="DllOnly" />
-
 </Project>
