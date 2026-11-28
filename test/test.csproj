@@ -1,5 +1,4 @@
 <Project Sdk="MSTest.Sdk/4.5.3">
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -14,7 +13,29 @@
      -->
     <UseVSTest>true</UseVSTest>
     <RunSettingsFilePath>test.runsettings</RunSettingsFilePath>
+    <!-- Mark the source directory as the root of the namespace, to prevent
+    build warnings on the namespace statements in the cs files. -->
     <RootNamespace>Gourmand.Test</RootNamespace>
+
+    <!-- Use symlinks if possible to reduce disk usage. -->
+    <CreateSymbolicLinksForCopyLocalIfPossible>true</CreateSymbolicLinksForCopyLocalIfPossible>
+    <!-- Coverlet requires the VS libraries in the same directory as the
+    project mod. The project mod purposely avoided copying them to its output
+    directory. Adding the VS paths to the AssemblySearchPaths will let the
+    msbuild's RAR find the transitive dependencies of the project mod and copy them
+    into the test output directory. -->
+    <AssemblySearchPaths>
+      $(AssemblySearchPaths);$(VINTAGE_STORY);$(VINTAGE_STORY)/Lib;$(VINTAGE_STORY)/Mods</AssemblySearchPaths>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(VSTestCollect)' == ''">
+    <!-- Default runsettings -->
+    <VSTestSetting>$(MSBuildProjectDirectory)/test.runsettings</VSTestSetting>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(VSTestCollect)' != ''">
+    <!-- runsettings file when code coverage is active. The file says to include
+    the test files in the code coverage report. -->
+    <VSTestSetting>$(MSBuildProjectDirectory)/coverage.runsettings</VSTestSetting>
   </PropertyGroup>
 
   <!-- Replace TestClass with PrefixTestClass, only when the tests are run from
@@ -35,21 +56,22 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="PrefixClassName.MsTest" Version="2.0.0" />
+
+    <!-- All of the VintageStory references should be CopyLocal=true (no
+    private=false) in case the project dll also depends on them. Otherwise RAR
+    would be blocked from copying them (plus any of their dependencies), which
+    would break the code coverage reports. -->
     <Reference Include="VintagestoryAPI">
       <HintPath>$(VINTAGE_STORY)/VintagestoryAPI.dll</HintPath>
-      <Private>false</Private>
     </Reference>
     <Reference Include="VintagestoryLib">
       <HintPath>$(VINTAGE_STORY)/VintagestoryLib.dll</HintPath>
-      <Private>false</Private>
     </Reference>
     <Reference Include="VSSurvivalMod">
       <HintPath>$(VINTAGE_STORY)/Mods/VSSurvivalMod.dll</HintPath>
-      <Private>false</Private>
     </Reference>
     <Reference Include="VSEssentials">
       <HintPath>$(VINTAGE_STORY)/Mods/VSEssentials.dll</HintPath>
-      <Private>false</Private>
     </Reference>
   </ItemGroup>
 
@@ -61,9 +83,9 @@
   </ItemGroup>
 
   <!--
-    Write the location of the resources source directory to the output
-    directory. The test will use this to find and validate the json files in
-    the resources directory.
+  Write the location of the resources source directory to the output directory.
+  The test will use this to find and validate the json files in the resources
+  directory.
   -->
   <Target Name="resourcespath" BeforeTargets="VSTest" Inputs="../resources/"
     Outputs="$(OutputPath)resourcespath.txt">
@@ -75,8 +97,7 @@
   </Target>
 
   <!-- Copy the modinfo.json file to the output directory so that the project
-  mod
-       mod can be loaded from the test output directory. -->
+  mod can be loaded from the test output directory. -->
   <Target Name="modinfo" AfterTargets="Build" Inputs="../resources/modinfo.json"
     Outputs="$(OutputPath)modinfo.json">
     <Copy

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <MSTest>
+    <AssemblyResolution>
+      <Directory path="%VINTAGE_STORY%/" includeSubDirectories="false"/>
+    </AssemblyResolution>
+  </MSTest>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <!-- Include the test project source code lines in the code coverage
+          report. -->
+          <IncludeTestAssembly>true</IncludeTestAssembly>
+          <Exclude>[Vintagestory*]*,[VS*]*,[cairo-sharp]*</Exclude>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

@@ -7,12 +7,11 @@
             value is the element value. Any property name can be used. However,
             the TargetFramework property has a special meaning. It controls
             which framework version the dll is linked against.
-
             https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props#targetframework
         -->
         <TargetFramework>net10.0</TargetFramework>
     </PropertyGroup>
-    
+
     <!-- The ItemGroup element is required to set any item (a kind of
          variable that holds a filename list). -->
     <ItemGroup>
@@ -26,9 +25,13 @@
 
             The Reference item has a special meaning. The compiler links the cs
             files against the referenced assemblies. The private=false tells the
-            compiler not to copy the referenced assembly to the target folder,
-            and we don't want to package the standard Vintage Story dlls in the
-            mod zip file.
+            compiler that this is a CopyLocal=false reference; do not copy the referenced
+            assembly to the target folder. All of the VintageStory references should be
+            CopyLocal=false, to prevent the zip project from finding them and copying them
+            into the mod zip. This is also important so that the src/bin/Debug/net10.0/ can
+            be treated as an unzipped mod folder for running the mod in the debugger. VS
+            would refuse to load the mod from the directory if it found other VS mods like
+            VSSurvival in the directory.
 
             Full syntax:
             https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-items?view=vs-2022#reference
