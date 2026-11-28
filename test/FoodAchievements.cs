@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 
@@ -7,7 +5,7 @@ namespace Gourmand.Test;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class FoodAchievements {
   private static readonly Real.CategoryDict CatDict;
   private static readonly Real.FoodAchievements LoadedAchievements;

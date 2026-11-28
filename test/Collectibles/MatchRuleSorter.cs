@@ -1,14 +1,12 @@
 using Gourmand.Collectibles;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 
 namespace Gourmand.Test.Collectibles;
 
 using Real = Gourmand.Collectibles;
 
-[PrefixTestClass]
+[TestClass]
 public class MatchRuleSorter {
   public MatchRuleSorter() {}
 

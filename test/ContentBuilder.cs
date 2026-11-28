@@ -1,12 +1,10 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 
 namespace Gourmand.Test;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class ContentBuilder {
   [TestMethod]
   public void PushValueEmpty() {

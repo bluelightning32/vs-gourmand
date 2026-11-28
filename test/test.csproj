@@ -1,21 +1,40 @@
-<Project Sdk="MSTest.Sdk/3.11.1">
+<Project Sdk="MSTest.Sdk/4.5.3">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
 
     <IsPackable>false</IsPackable>
-    <TestingPlatformDotnetTestSupport>false</TestingPlatformDotnetTestSupport>
+    <!-- DotRush needs this set to find the unit tests. -->
+    <IsTestProject>true</IsTestProject>
+    <!-- VSTest is the legacy test runner. The current runner is MTP, but C# Dev
+    Tools (and many other VS Code extensions) do not support MTP. So use VSTest
+    instead. See:
+    https://github.com/jakubkozera/vsc-csharp-dev-tools/issues/299
+     -->
+    <UseVSTest>true</UseVSTest>
     <RunSettingsFilePath>test.runsettings</RunSettingsFilePath>
     <RootNamespace>Gourmand.Test</RootNamespace>
   </PropertyGroup>
 
+  <!-- Replace TestClass with PrefixTestClass, only when the tests are run from
+  the command line. Use regular TestClass when they are run through VS Code,
+  because PrefixTestClass confuses C# Dev Tools. -->
+  <ItemGroup Condition="'$(VSCODE_PID)' == ''">
+    <Using Include="PrefixClassName.MsTest.PrefixTestClassAttribute"
+      Alias="TestClassAttribute" />
+  </ItemGroup>
+
   <ItemGroup>
+    <!-- This global using statement is necessary for C# Dev Tools to see the
+    unit tests. -->
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+
     <PackageReference Include="Mono.Cecil" version="0.11.6.0" />
-    <PackageReference Include="coverlet.collector" Version="8.0.0" />
+    <PackageReference Include="coverlet.collector" Version="10.1.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Moq" Version="4.20.72" />
-    <PackageReference Include="PrefixClassName.MsTest" Version="1.3.0" />
+    <PackageReference Include="PrefixClassName.MsTest" Version="2.0.0" />
     <Reference Include="VintagestoryAPI">
       <HintPath>$(VINTAGE_STORY)/VintagestoryAPI.dll</HintPath>
       <Private>false</Private>
@@ -38,7 +57,7 @@
     <ProjectReference Include="../src/gourmand.csproj">
       <Targets>Build</Targets>
     </ProjectReference>
-    <ResourcesPath Include="../resources"/>
+    <ResourcesPath Include="../resources" />
   </ItemGroup>
 
   <!--
@@ -46,20 +65,23 @@
     directory. The test will use this to find and validate the json files in
     the resources directory.
   -->
-  <Target Name="resourcespath" BeforeTargets="VSTest" Inputs="../resources/" Outputs="$(OutputPath)resourcespath.txt">
+  <Target Name="resourcespath" BeforeTargets="VSTest" Inputs="../resources/"
+    Outputs="$(OutputPath)resourcespath.txt">
     <WriteLinesToFile
-        File="$(OutputPath)resourcespath.txt"
-        Lines="&quot;%(ResourcesPath.FullPath)&quot;"
-        Overwrite="true"
-        Encoding="Unicode"/>
+      File="$(OutputPath)resourcespath.txt"
+      Lines="&quot;%(ResourcesPath.FullPath)&quot;"
+      Overwrite="true"
+      Encoding="Unicode" />
   </Target>
 
-  <!-- Copy the modinfo.json file to the output directory so that the project mod
+  <!-- Copy the modinfo.json file to the output directory so that the project
+  mod
        mod can be loaded from the test output directory. -->
-  <Target Name="modinfo" AfterTargets="Build" Inputs="../resources/modinfo.json" Outputs="$(OutputPath)modinfo.json">
+  <Target Name="modinfo" AfterTargets="Build" Inputs="../resources/modinfo.json"
+    Outputs="$(OutputPath)modinfo.json">
     <Copy
       SourceFiles="../resources/modinfo.json"
       DestinationFiles="$(OutputPath)modinfo.json"
-      SkipUnchangedFiles="true"/>
+      SkipUnchangedFiles="true" />
   </Target>
 </Project>

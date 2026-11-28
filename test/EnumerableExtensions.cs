@@ -1,8 +1,6 @@
-using PrefixClassName.MsTest;
-
 namespace Gourmand.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class EnumerableExtensions {
   [TestMethod]
   public void InterleaveEmpty() {

@@ -1,12 +1,10 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Datastructures;
 
 namespace Gourmand.Test;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class CategoryValue {
   [TestMethod]
   public void EqualsGetHashCodeSameStrings() {

@@ -1,7 +1,5 @@
 using Gourmand.Collectibles;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.Server;
@@ -12,7 +10,7 @@ namespace Gourmand.Test;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class MatchRule {
   private static readonly Real.Collectibles.MatchResolver Resolver;
 

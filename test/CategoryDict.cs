@@ -1,7 +1,5 @@
 using System.Text;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 
@@ -9,7 +7,7 @@ namespace Gourmand.Test;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class CategoryDict {
   private static readonly Real.CategoryDict CatDict;
 

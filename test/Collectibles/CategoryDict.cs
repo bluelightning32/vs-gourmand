@@ -1,14 +1,12 @@
 using System.Text;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 
 namespace Gourmand.Test.Collectibles;
 
 using Real = Gourmand.Collectibles;
 
-[PrefixTestClass]
+[TestClass]
 public class CategoryDict {
   private static readonly Real.CategoryDict CatDict;
 

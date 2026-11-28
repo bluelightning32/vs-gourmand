@@ -1,12 +1,10 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 
 namespace Gourmand.Test;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class ModDependency {
   [TestMethod]
   public void IsSatisifiedInstalled() {

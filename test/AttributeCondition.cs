@@ -1,7 +1,5 @@
 using Newtonsoft.Json;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 
@@ -9,7 +7,7 @@ namespace Gourmand.Test;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class AttributeCondition {
   private readonly Real.Collectibles.MatchResolver _resolver;
 

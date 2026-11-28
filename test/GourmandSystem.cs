@@ -1,10 +1,8 @@
-using PrefixClassName.MsTest;
-
 using Real = Gourmand;
 
 namespace Gourmand.Test;
 
-[PrefixTestClass]
+[TestClass]
 public class GourmandSystem {
   [TestMethod]
   public void Logger() {

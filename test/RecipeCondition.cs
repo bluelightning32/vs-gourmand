@@ -1,7 +1,5 @@
 using Gourmand.Collectibles;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.Server;
@@ -11,7 +9,7 @@ namespace Gourmand.Test;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class RecipeCondition {
   private static readonly MatchResolver Resolver;
 

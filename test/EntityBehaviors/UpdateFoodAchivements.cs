@@ -1,7 +1,5 @@
 using System.Reflection;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
@@ -13,7 +11,7 @@ namespace Gourmand.Test.EntityBehaviors;
 
 using Real = Gourmand;
 
-[PrefixTestClass]
+[TestClass]
 public class UpdateFoodAchievements {
   static UpdateFoodAchievements() {
     Real.GourmandSystem gourmand =

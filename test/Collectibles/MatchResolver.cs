@@ -1,14 +1,12 @@
 using Moq;
 
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 
 namespace Gourmand.Test.Collectibles;
 
 using Real = Gourmand.Collectibles;
 
-[PrefixTestClass]
+[TestClass]
 public class MatchResolver {
   private readonly Mock<IWorldAccessor> _mock = new Mock<IWorldAccessor>();
   private readonly Real.MatchResolver _resolver;

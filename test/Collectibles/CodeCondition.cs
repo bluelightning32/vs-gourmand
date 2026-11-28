@@ -1,5 +1,3 @@
-using PrefixClassName.MsTest;
-
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 
@@ -7,7 +5,7 @@ namespace Gourmand.Test.Collectibles;
 
 using Real = Gourmand.Collectibles;
 
-[PrefixTestClass]
+[TestClass]
 public class CodeCondition {
   private readonly Real.MatchResolver _resolver;
 
