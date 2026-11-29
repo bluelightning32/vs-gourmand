@@ -51,11 +51,11 @@
     unit tests. -->
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 
-    <PackageReference Include="Mono.Cecil" version="0.11.6.0" />
-    <PackageReference Include="coverlet.collector" Version="10.1.1" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="Moq" Version="4.20.72" />
-    <PackageReference Include="PrefixClassName.MsTest" Version="2.0.0" />
+    <PackageReference Include="Mono.Cecil" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="Moq" />
+    <PackageReference Include="PrefixClassName.MsTest" />
 
     <!-- All of the VintageStory references should be CopyLocal=true (no
     private=false) in case the project dll also depends on them. Otherwise RAR

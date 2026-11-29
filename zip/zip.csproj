@@ -59,7 +59,7 @@ except the zip, use:
 
         <!-- Import the JsonPeek Nuget package, because it provides the JsonPeek
         build task that is used later. -->
-        <PackageReference Include="JsonPeek" Version="1.2.0" />
+        <PackageReference Include="JsonPeek" />
 
         <!-- Generate a list of files that are currently in the zip output
         folder. Some of these may be stale files that should be deleted, some are still
