@@ -32,3 +32,14 @@ dotnet build -c Debug
 ```
 dotnet test -c Debug --logger:"console;verbosity=detailed"
 ```
+
+## IDE recommendation
+
+It can be difficult to find a working C# IDE for Linux. This mod was built using VS Code on Linux, using the C# Dev Tools extension. With this extension the following features work:
+
+* Build debug package - ctrl+shift+B
+* Run VS with the mod in a debugger - F5 - first have to delete the C# Dev
+  Tools binding (ctrl+K, ctrl+S) and use the system one instead.
+* Run all unit tests - ctrl+; ctrl+A
+* Debug unit test - click the debug link above a unit test method.
+* Code coverage report - click "Run Tests Coverage" button on the testing pane.
