@@ -8,10 +8,8 @@ using Real = Gourmand;
 public class CategoryValue {
   [TestMethod]
   public void EqualsGetHashCodeSameStrings() {
-    Real.CategoryValue v1 =
-        new(1, new List<IAttribute>() { new StringAttribute("ss") });
-    Real.CategoryValue v2 =
-        new(1, new List<IAttribute>() { new StringAttribute("ss") });
+    Real.CategoryValue v1 = new(1, [new StringAttribute("ss")]);
+    Real.CategoryValue v2 = new(1, [new StringAttribute("ss")]);
     Assert.IsTrue(v1.Equals(v2));
     Assert.IsTrue(v2.Equals(v1));
     Assert.AreEqual(v1.GetHashCode(), v2.GetHashCode());
@@ -23,8 +21,8 @@ public class CategoryValue {
     t1["child"] = new StringAttribute("string");
     TreeAttribute t2 = new();
     t2["child"] = new StringAttribute("string");
-    Real.CategoryValue v1 = new(1, new List<IAttribute>() { t1 });
-    Real.CategoryValue v2 = new(1, new List<IAttribute>() { t2 });
+    Real.CategoryValue v1 = new(1, [t1]);
+    Real.CategoryValue v2 = new(1, [t2]);
     Assert.IsTrue(v1.Equals(v2));
     Assert.IsTrue(v2.Equals(v1));
     Assert.AreEqual(v1.GetHashCode(), v2.GetHashCode());
@@ -32,10 +30,8 @@ public class CategoryValue {
 
   [TestMethod]
   public void EqualsGetHashCodeSameInts() {
-    Real.CategoryValue v1 =
-        new(1, new List<IAttribute>() { new IntAttribute(15) });
-    Real.CategoryValue v2 =
-        new(1, new List<IAttribute>() { new IntAttribute(15) });
+    Real.CategoryValue v1 = new(1, [new IntAttribute(15)]);
+    Real.CategoryValue v2 = new(1, [new IntAttribute(15)]);
     Assert.IsTrue(v1.Equals(v2));
     Assert.IsTrue(v2.Equals(v1));
     Assert.AreEqual(v1.GetHashCode(), v2.GetHashCode());
@@ -43,10 +39,8 @@ public class CategoryValue {
 
   [TestMethod]
   public void EqualsGetHashCodeDifferentStrings() {
-    Real.CategoryValue v1 =
-        new(1, new List<IAttribute>() { new StringAttribute("aa") });
-    Real.CategoryValue v2 =
-        new(1, new List<IAttribute>() { new StringAttribute("bb") });
+    Real.CategoryValue v1 = new(1, [new StringAttribute("aa")]);
+    Real.CategoryValue v2 = new(1, [new StringAttribute("bb")]);
     Assert.IsFalse(v1.Equals(v2));
     Assert.IsFalse(v2.Equals(v1));
     Assert.AreNotEqual(v1.GetHashCode(), v2.GetHashCode());
@@ -54,10 +48,8 @@ public class CategoryValue {
 
   [TestMethod]
   public void EqualsGetHashCodeDifferentInts() {
-    Real.CategoryValue v1 =
-        new(1, new List<IAttribute>() { new IntAttribute(3) });
-    Real.CategoryValue v2 =
-        new(1, new List<IAttribute>() { new IntAttribute(32) });
+    Real.CategoryValue v1 = new(1, [new IntAttribute(3)]);
+    Real.CategoryValue v2 = new(1, [new IntAttribute(32)]);
     Assert.IsFalse(v1.Equals(v2));
     Assert.IsFalse(v2.Equals(v1));
     Assert.AreNotEqual(v1.GetHashCode(), v2.GetHashCode());
@@ -65,12 +57,10 @@ public class CategoryValue {
 
   [TestMethod]
   public void EqualsGetHashCodeSameFloatArrays() {
-    float[] a1 = new float[] { 1.0F };
-    float[] a2 = new float[] { 1.0F };
-    Real.CategoryValue v1 =
-        new(1, new List<IAttribute>() { new FloatArrayAttribute(a1) });
-    Real.CategoryValue v2 =
-        new(1, new List<IAttribute>() { new FloatArrayAttribute(a2) });
+    float[] a1 = [1.0F];
+    float[] a2 = [1.0F];
+    Real.CategoryValue v1 = new(1, [new FloatArrayAttribute(a1)]);
+    Real.CategoryValue v2 = new(1, [new FloatArrayAttribute(a2)]);
     Assert.IsTrue(v1.Equals(v2));
     Assert.IsTrue(v2.Equals(v1));
     Assert.AreEqual(v1.GetHashCode(), v2.GetHashCode());
@@ -78,11 +68,11 @@ public class CategoryValue {
 
   [TestMethod]
   public void CompareAttributesTypes() {
-    IAttribute[] attrs = {
+    IAttribute[] attrs = [
       new IntAttribute(1),
       new LongAttribute(1),
       new StringAttribute("1"),
-    };
+    ];
     for (int i = 0; i < attrs.Length; ++i) {
       for (int j = 0; j < attrs.Length; ++j) {
         if (i == j) {
@@ -98,12 +88,12 @@ public class CategoryValue {
 
   [TestMethod]
   public void CompareAttributesInts() {
-    IAttribute[] attrs = {
+    IAttribute[] attrs = [
       new IntAttribute(-1),
       new IntAttribute(0),
       new IntAttribute(1),
       new IntAttribute(2),
-    };
+    ];
     for (int i = 0; i < attrs.Length; ++i) {
       for (int j = 0; j < attrs.Length; ++j) {
         Assert.AreEqual(i < j, Real.CategoryValue.CompareAttributes(
@@ -116,11 +106,11 @@ public class CategoryValue {
 
   [TestMethod]
   public void CompareAttributesStrings() {
-    IAttribute[] attrs = {
+    IAttribute[] attrs = [
       new StringAttribute("a"),
       new StringAttribute("b"),
       new StringAttribute("c"),
-    };
+    ];
     for (int i = 0; i < attrs.Length; ++i) {
       for (int j = 0; j < attrs.Length; ++j) {
         Assert.AreEqual(i < j, Real.CategoryValue.CompareAttributes(
@@ -133,12 +123,12 @@ public class CategoryValue {
 
   [TestMethod]
   public void CompareAttributeArraysInts() {
-    IAttribute[][] attrs = {
-      new IAttribute[] { new IntAttribute(1) },
-      new IAttribute[] { new IntAttribute(1), new IntAttribute(2) },
-      new IAttribute[] { new IntAttribute(2) },
-      new IAttribute[] { new IntAttribute(2), new IntAttribute(0) },
-    };
+    IAttribute[][] attrs = [
+      [new IntAttribute(1)],
+      [new IntAttribute(1), new IntAttribute(2)],
+      [new IntAttribute(2)],
+      [new IntAttribute(2), new IntAttribute(0)],
+    ];
     for (int i = 0; i < attrs.Length; ++i) {
       for (int j = 0; j < attrs.Length; ++j) {
         Assert.AreEqual(i < j, Real.CategoryValue.CompareAttributeCollections(

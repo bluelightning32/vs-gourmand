@@ -15,7 +15,7 @@ public class AttributeCondition {
 
   [TestMethod]
   public void JsonParseMissingOptionals() {
-    string json = @"
+    const string json = @"
     {
       path: [],
     }
@@ -23,14 +23,14 @@ public class AttributeCondition {
     Real.AttributeCondition cond =
         JsonObject.FromJson(json).AsObject<Real.AttributeCondition>(null,
                                                                     "gourmand");
-    CollectionAssert.AreEqual(Array.Empty<AssetLocation>(), cond.Path);
-    Assert.AreEqual(null, cond.Value);
-    CollectionAssert.AreEqual(Array.Empty<AssetLocation>(), cond.Outputs);
+    Assert.AreSequenceEqual(Array.Empty<AssetLocation>(), cond.Path);
+    Assert.IsNull(cond.Value);
+    Assert.AreSequenceEqual([], cond.Outputs);
   }
 
   [TestMethod]
   public void JsonParsePathRequired() {
-    string json = @"
+    const string json = @"
     {
     }
     ";
@@ -42,7 +42,7 @@ public class AttributeCondition {
 
   [TestMethod]
   public void EnumerateMatchesEmptyValue() {
-    string json = @"
+    const string json = @"
     {
       path: [""nutritionPropsWhenInMeal"", ""foodcategory""]
     }
@@ -53,17 +53,14 @@ public class AttributeCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-blueberry"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void EnumerateMatchesStringValue() {
-    string json = @"
+    const string json = @"
     {
       path: [""nutritionPropsWhenInMeal"", ""foodcategory""],
       value: ""Fruit""
@@ -75,15 +72,13 @@ public class AttributeCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void EnumerateMatchesRefine() {
-    string json = @"
+    const string json = @"
     {
       path: [""nutritionPropsWhenInMeal"", ""foodcategory""]
     }
@@ -91,22 +86,21 @@ public class AttributeCondition {
     Real.AttributeCondition cond =
         JsonObject.FromJson(json).AsObject<Real.AttributeCondition>(null,
                                                                     "gourmand");
-    List<CollectibleObject> matches =
-        new() { LoadAssets.GetItem("game", "fruit-pineapple"),
-                LoadAssets.GetItem("game", "firestarter") };
+    List<CollectibleObject> matches = [
+      LoadAssets.GetItem("game", "fruit-pineapple"),
+      LoadAssets.GetItem("game", "firestarter")
+    ];
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(
-        matches, LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-blueberry"),
+                          matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void GetCategoriesOutput2() {
-    string json = @"
+    const string json = @"
     {
       path: [""nutritionPropsWhenInMeal"", ""foodcategory""],
       outputs: [""category1"", ""category2""]

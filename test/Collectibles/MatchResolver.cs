@@ -8,7 +8,7 @@ using Real = Gourmand.Collectibles;
 
 [TestClass]
 public class MatchResolver {
-  private readonly Mock<IWorldAccessor> _mock = new Mock<IWorldAccessor>();
+  private readonly Mock<IWorldAccessor> _mock = new();
   private readonly Real.MatchResolver _resolver;
 
   public MatchResolver() {
@@ -38,7 +38,7 @@ public class MatchResolver {
   public void ResolveComplicatedRegexItem() {
     IReadOnlyList<Item> items =
         _resolver.GetMatchingItems(new AssetLocation("game", "@frui.*"));
-    Assert.IsTrue(items.Any((item) => item.Code.Path == "fruit-pineapple"));
+    Assert.Contains((item) => item.Code.Path == "fruit-pineapple", items);
     _mock.Verify(x => x.SearchItems(It.IsAny<AssetLocation>()), Times.Once);
   }
 
@@ -46,7 +46,7 @@ public class MatchResolver {
   public void ResolveAcceleratedWildcardItem() {
     IReadOnlyList<Item> items =
         _resolver.GetMatchingItems(new AssetLocation("game", "fruit-*"));
-    Assert.IsTrue(items.Any((item) => item.Code.Path == "fruit-pineapple"));
+    Assert.Contains((item) => item.Code.Path == "fruit-pineapple", items);
     _mock.Verify(x => x.SearchItems(It.IsAny<AssetLocation>()), Times.Never);
   }
 
@@ -54,7 +54,7 @@ public class MatchResolver {
   public void ResolveUnacceleratedWildcardItem() {
     IReadOnlyList<Item> items =
         _resolver.GetMatchingItems(new AssetLocation("game", "frui*"));
-    Assert.IsTrue(items.Any((item) => item.Code.Path == "fruit-pineapple"));
+    Assert.Contains((item) => item.Code.Path == "fruit-pineapple", items);
     _mock.Verify(x => x.SearchItems(It.IsAny<AssetLocation>()), Times.Once);
   }
 
@@ -78,7 +78,7 @@ public class MatchResolver {
   public void GetMatchingItemsWildcardStartWildcardDomain() {
     IReadOnlyList<Item> items =
         _resolver.GetMatchingItems(new AssetLocation("*", "*starter"));
-    Assert.IsTrue(items.Any((item) => item.Code.Path == "firestarter"));
+    Assert.Contains((item) => item.Code.Path == "firestarter", items);
     Assert.IsTrue(items.All((block) => block.Code.Path.EndsWith("starter")));
   }
 
@@ -86,7 +86,7 @@ public class MatchResolver {
   public void ResolveAcceleratedWildcardBlock() {
     IReadOnlyList<Block> blocks =
         _resolver.GetMatchingBlocks(new AssetLocation("game", "egg-*"));
-    Assert.IsTrue(blocks.Any((block) => block.Code.Path == "egg-chicken-1"));
+    Assert.Contains((block) => block.Code.Path == "egg-chicken-1", blocks);
     _mock.Verify(x => x.SearchBlocks(It.IsAny<AssetLocation>()), Times.Never);
   }
 
@@ -98,7 +98,7 @@ public class MatchResolver {
     Assert.AreNotEqual(0, chickenEgg.Id);
     IReadOnlyList<Block> blocks =
         _resolver.GetMatchingBlocks(new AssetLocation("game", "*-chicken-1"));
-    Assert.IsTrue(blocks.Any((block) => block.Id == chickenEgg.Id));
+    Assert.Contains((block) => block.Id == chickenEgg.Id, blocks);
     Assert.IsTrue(
         blocks.All((block) => block.Code.Path.EndsWith("-chicken-1")));
   }
@@ -107,7 +107,7 @@ public class MatchResolver {
   public void ResolveAcceleratedWildcardBlockWildcardDomain() {
     IReadOnlyList<Block> blocks =
         _resolver.GetMatchingBlocks(new AssetLocation("*", "egg-*"));
-    Assert.IsTrue(blocks.Any((block) => block.Code.Path == "egg-chicken-1"));
+    Assert.Contains((block) => block.Code.Path == "egg-chicken-1", blocks);
     _mock.Verify(x => x.SearchBlocks(It.IsAny<AssetLocation>()), Times.Never);
   }
 
@@ -119,7 +119,7 @@ public class MatchResolver {
     Assert.AreNotEqual(0, chickenEgg.Id);
     IReadOnlyList<Block> blocks =
         _resolver.GetMatchingBlocks(new AssetLocation("*", "*-chicken-1"));
-    Assert.IsTrue(blocks.Any((block) => block.Id == chickenEgg.Id));
+    Assert.Contains((block) => block.Id == chickenEgg.Id, blocks);
     Assert.IsTrue(
         blocks.All((block) => block.Code.Path.EndsWith("-chicken-1")));
   }
@@ -128,7 +128,7 @@ public class MatchResolver {
   public void SearchAllBlocks() {
     IReadOnlyList<Block> blocks =
         _resolver.GetMatchingBlocks(new AssetLocation("*", "*"));
-    Assert.AreEqual(_resolver.AllBlocks, blocks);
+    Assert.AreSequenceEqual(_resolver.AllBlocks, blocks);
     _mock.Verify(x => x.SearchBlocks(It.IsAny<AssetLocation>()), Times.Never);
   }
 
@@ -136,7 +136,7 @@ public class MatchResolver {
   public void SearchAllItems() {
     IReadOnlyList<Item> items =
         _resolver.GetMatchingItems(new AssetLocation("*", "*"));
-    Assert.AreEqual(_resolver.AllItems, items);
+    Assert.AreSequenceEqual(_resolver.AllItems, items);
     _mock.Verify(x => x.SearchItems(It.IsAny<AssetLocation>()), Times.Never);
   }
 }

@@ -14,7 +14,7 @@ public class CategoryDict {
     Real.MatchResolver resolver =
         new(LoadAssets.Server.World, LoadAssets.Server.Api.Logger);
 
-    string rulesJson = @"
+    const string rulesJson = @"
     [
       {
         code : {
@@ -56,9 +56,8 @@ public class CategoryDict {
         CatDict.ToBytes(writer);
       }
       ms.Position = 0;
-      using (BinaryReader reader = new(ms)) {
-        restored.FromBytes(reader, LoadAssets.Server.World);
-      }
+      using BinaryReader reader = new(ms);
+      restored.FromBytes(reader, LoadAssets.Server.World);
     }
 
     Block bowl = LoadAssets.GetBlock("game", "bowl-blue-meal");

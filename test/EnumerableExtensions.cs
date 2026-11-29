@@ -4,32 +4,30 @@ namespace Gourmand.Test;
 public class EnumerableExtensions {
   [TestMethod]
   public void InterleaveEmpty() {
-    IEnumerable<int>[] merge = Array.Empty<IEnumerable<int>>();
+    IEnumerable<int>[] merge = [];
 
-    CollectionAssert.AreEqual(Array.Empty<int>(), merge.Interleave().ToArray());
+    Assert.AreSequenceEqual([], merge.Interleave().ToArray());
   }
 
   [TestMethod]
   public void InterleaveDiffLengths() {
-    IEnumerable<int>[] merge = new IEnumerable<int>[] {
-      new int[] { 1, 3 },
-      new int[] { 2 },
-      Array.Empty<int>(),
-    };
+    IEnumerable<int>[] merge = [
+      [1, 3],
+      [2],
+      [],
+    ];
 
-    CollectionAssert.AreEqual(new int[] { 1, 2, 3 },
-                              merge.Interleave().ToArray());
+    Assert.AreSequenceEqual([1, 2, 3], [..merge.Interleave()]);
   }
 
   [TestMethod]
   public void InterleaveMany() {
-    IEnumerable<int>[] merge = new IEnumerable<int>[] {
-      new int[] { 1, 3, 5 },
-      new int[] { 2, 4, 6 },
-      Array.Empty<int>(),
-    };
+    IEnumerable<int>[] merge = [
+      [1, 3, 5],
+      [2, 4, 6],
+      [],
+    ];
 
-    CollectionAssert.AreEqual(new int[] { 1, 2, 3, 4, 5, 6 },
-                              merge.Interleave().ToArray());
+    Assert.AreSequenceEqual([1, 2, 3, 4, 5, 6], [..merge.Interleave()]);
   }
 }

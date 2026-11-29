@@ -15,7 +15,7 @@ public class CookingIngredientCondition {
 
   [TestMethod]
   public void JsonParseOutputOptional() {
-    string json = @"
+    const string json = @"
     {
       recipe: ""recipe"",
       ingredient: ""ingredient""
@@ -24,14 +24,14 @@ public class CookingIngredientCondition {
     Real.CookingIngredientCondition cond =
         JsonObject.FromJson(json).AsObject<Real.CookingIngredientCondition>(
             null, "gourmand");
-    Assert.AreEqual(Array.Empty<AssetLocation>(), cond.Outputs);
+    Assert.IsEmpty(cond.Outputs);
     Assert.AreEqual("recipe", cond.Recipe);
     Assert.AreEqual("ingredient", cond.Ingredient);
   }
 
   [TestMethod]
   public void JsonParseRecipeRequired() {
-    string json = @"
+    const string json = @"
     {
       ingredient: ""ingredient""
     }
@@ -45,7 +45,7 @@ public class CookingIngredientCondition {
 
   [TestMethod]
   public void JsonParseIngredientRequired() {
-    string json = @"
+    const string json = @"
     {
       recipe: ""recipe""
     }
@@ -60,7 +60,7 @@ public class CookingIngredientCondition {
 
   [TestMethod]
   public void EnumerateMatchesExistingNull() {
-    string json = @"
+    const string json = @"
     {
       recipe: ""vegetablestew"",
       ingredient: ""vegetable-base""
@@ -72,17 +72,14 @@ public class CookingIngredientCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "vegetable-cabbage"));
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "vegetable-carrot"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "vegetable-cabbage"), matches);
+    Assert.Contains(LoadAssets.GetItem("game", "vegetable-carrot"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void EnumerateMatchesWildcard() {
-    string json = @"
+    const string json = @"
     {
       recipe: ""meatystew"",
       ingredient: ""fruit-extra""
@@ -94,15 +91,13 @@ public class CookingIngredientCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void EnumerateMatchesExisting() {
-    string json = @"
+    const string json = @"
     {
       recipe: ""vegetablestew"",
       ingredient: ""vegetable-base""
@@ -111,22 +106,21 @@ public class CookingIngredientCondition {
     Real.CookingIngredientCondition cond =
         JsonObject.FromJson(json).AsObject<Real.CookingIngredientCondition>(
             null, "gourmand");
-    List<CollectibleObject> matches =
-        new() { LoadAssets.GetItem("game", "vegetable-cabbage"),
-                LoadAssets.GetItem("game", "firestarter") };
+    List<CollectibleObject> matches = [
+      LoadAssets.GetItem("game", "vegetable-cabbage"),
+      LoadAssets.GetItem("game", "firestarter")
+    ];
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "vegetable-cabbage"));
-    CollectionAssert.DoesNotContain(
-        matches, LoadAssets.GetItem("game", "vegetable-carrot"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "vegetable-cabbage"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "vegetable-carrot"),
+                          matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void GetCategoriesOutput2() {
-    string json = @"
+    const string json = @"
     {
       recipe: ""vegetablestew"",
       ingredient: ""vegetable-base"",
@@ -151,7 +145,7 @@ public class CookingIngredientCondition {
 
   [TestMethod]
   public void Categories2() {
-    string json = @"
+    const string json = @"
     {
       recipe: ""vegetablestew"",
       ingredient: ""vegetable-base"",
@@ -161,11 +155,12 @@ public class CookingIngredientCondition {
     Real.CookingIngredientCondition cond =
         JsonObject.FromJson(json).AsObject<Real.CookingIngredientCondition>(
             null, "gourmand");
-    CollectionAssert.AreEquivalent(
+    Assert.AreSequenceEqual(
         new List<AssetLocation>() {
           new("gourmand", "category1"),
           new("gourmand", "category2"),
         },
-        cond.Categories.ToList());
+        [..cond.Categories],
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 }

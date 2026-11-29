@@ -30,7 +30,7 @@ public class UpdateFoodAchievements {
     LoadAssets.Server.PlayersByUid.Add("fake-uid", player);
   }
 
-  private EntityPlayer CreateFakePlayer() {
+  static private EntityPlayer CreateFakePlayer() {
     EntityPlayer player = new() { Api = LoadAssets.Server.Api,
                                   World = LoadAssets.Server, Code = "player" };
     player.WatchedAttributes.SetString("playerUID", "fake-uid");

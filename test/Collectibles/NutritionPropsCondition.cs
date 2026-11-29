@@ -15,20 +15,20 @@ public class NutritionPropsCondition {
 
   [TestMethod]
   public void JsonParseMissingOptionals() {
-    string json = @"
+    const string json = @"
     {
     }
     ";
     Real.NutritionPropsCondition cond =
         JsonObject.FromJson(json).AsObject<Real.NutritionPropsCondition>(
             null, "gourmand");
-    Assert.AreEqual(null, cond.Category);
-    Assert.AreEqual(null, cond.Satiety);
+    Assert.IsNull(cond.Category);
+    Assert.IsNull(cond.Satiety);
   }
 
   [TestMethod]
   public void EnumerateMatchesEmptyCategory() {
-    string json = @"
+    const string json = @"
     {
       category: { }
     }
@@ -41,19 +41,15 @@ public class NutritionPropsCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "vegetable-onion"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-blueberry"), matches);
+    Assert.Contains(LoadAssets.GetItem("game", "vegetable-onion"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void EnumerateMatchesFruitCategory() {
-    string json = @"
+    const string json = @"
     {
       category: { value: ""Fruit"" }
     }
@@ -64,14 +60,10 @@ public class NutritionPropsCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "fish-raw"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-blueberry"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fish-raw"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
@@ -90,12 +82,9 @@ public class NutritionPropsCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "fish-raw"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fish-raw"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
@@ -126,18 +115,16 @@ public class NutritionPropsCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches, LoadAssets.GetItem("game", "fish-raw"));
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fish-cooked"));
-    CollectionAssert.DoesNotContain(
-        matches, LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fish-raw"), matches);
+    Assert.Contains(LoadAssets.GetItem("game", "fish-cooked"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-pineapple"),
+                          matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void EnumerateMatchesHealth() {
-    string json = @"
+    const string json = @"
     {
       health: {
         max: -1
@@ -149,14 +136,12 @@ public class NutritionPropsCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(
-        matches, LoadAssets.GetBlock("game", "mushroom-flyagaric-normal"));
-    CollectionAssert.DoesNotContain(
-        matches, LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "fish-raw"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetBlock("game", "mushroom-flyagaric-normal"),
+                    matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-pineapple"),
+                          matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fish-raw"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
@@ -174,26 +159,23 @@ public class NutritionPropsCondition {
     Real.NutritionPropsCondition cond =
         JsonObject.FromJson(json).AsObject<Real.NutritionPropsCondition>(
             null, "gourmand");
-    List<CollectibleObject> matches =
-        new() { LoadAssets.GetItem("game", "fruit-pineapple"),
-                LoadAssets.GetItem("game", "fish-raw"),
-                LoadAssets.GetItem("game", "firestarter") };
+    List<CollectibleObject> matches = [
+      LoadAssets.GetItem("game", "fruit-pineapple"),
+      LoadAssets.GetItem("game", "fish-raw"),
+      LoadAssets.GetItem("game", "firestarter")
+    ];
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(
-        matches, LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "fish-raw"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-blueberry"),
+                          matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fish-raw"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void CategoriesBoth() {
-    Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
-    string json = @"
+    const string json = @"
     {
       category: {
         value: ""Fruit"",
@@ -208,19 +190,19 @@ public class NutritionPropsCondition {
     Real.NutritionPropsCondition cond =
         JsonObject.FromJson(json).AsObject<Real.NutritionPropsCondition>(
             null, "gourmand");
-    CollectionAssert.AreEquivalent(
+    Assert.AreSequenceEqual(
         new List<AssetLocation>() {
           new("gourmand", "category1"),
           new("gourmand", "category2"),
           new("gourmand", "category3"),
         },
-        cond.Categories.Distinct().ToList());
+        [..cond.Categories.Distinct()],
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void CategoriesCategoryOnly() {
-    Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
-    string json = @"
+    const string json = @"
     {
       category: {
         value: ""Fruit"",
@@ -230,10 +212,11 @@ public class NutritionPropsCondition {
     Real.NutritionPropsCondition cond =
         JsonObject.FromJson(json).AsObject<Real.NutritionPropsCondition>(
             null, "gourmand");
-    CollectionAssert.AreEquivalent(
+    Assert.AreSequenceEqual(
         new List<AssetLocation>() { new("gourmand", "category1"),
                                     new("gourmand", "category2") },
-        cond.Categories.Distinct().ToList());
+        [..cond.Categories.Distinct()],
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
@@ -286,7 +269,8 @@ public class NutritionPropsCondition {
     Real.NutritionPropsCondition cond =
         JsonObject.FromJson(json).AsObject<Real.NutritionPropsCondition>(
             null, "gourmand");
-    CollectionAssert.AreEquivalent(Array.Empty<AssetLocation>(),
-                                   cond.Categories.ToList());
+    Assert.AreSequenceEqual(
+        [], cond.Categories.ToList(),
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 }

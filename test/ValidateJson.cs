@@ -11,7 +11,7 @@ public class ValidateJson {
 
   [TestMethod]
   public void Validate() {
-    string resources = ServerApiWithAssets.GourmandResourcesPath;
+    string resources = Util.ServerApiWithAssets.GourmandResourcesPath;
     Assert.IsNotNull(resources);
     TestContext.WriteLine($"Json path: {resources}");
     int validated = 0;

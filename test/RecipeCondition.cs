@@ -28,23 +28,23 @@ public class RecipeCondition {
     List<string> implicits =
         condition.Resolve(cooking, LoadAssets.Server.Api.Logger);
 
-    CollectionAssert.Contains(implicits, "protein-base");
+    Assert.Contains("protein-base", implicits);
 
-    Assert.AreEqual(1, condition.ContentConditions.Count);
+    Assert.HasCount(1, condition.ContentConditions);
     ContentsCondition ccond = condition.ContentConditions[0];
     Real.SlotCondition protein_base =
         ccond.Slots.First(s => s.Code == "protein-base");
-    Assert.AreEqual(1, protein_base.Categories.Length);
+    Assert.HasCount(1, protein_base.Categories);
     Assert.AreEqual(Real.Collectibles.CategoryDict.ImplictIngredientCategory(
                         "meatystew", "protein-base"),
                     protein_base.Categories[0].Input);
     Assert.AreEqual(2, protein_base.Min);
     Assert.AreEqual(2, protein_base.Max);
-    Assert.IsTrue(protein_base.Categories[0].EnumeratePerDistinct > 0);
+    Assert.IsGreaterThan(0, protein_base.Categories[0].EnumeratePerDistinct);
 
     Real.SlotCondition fruit_extra =
         ccond.Slots.First(s => s.Code == "fruit-extra");
-    Assert.AreEqual(1, fruit_extra.Categories.Length);
+    Assert.HasCount(1, fruit_extra.Categories);
     Assert.AreEqual(Real.Collectibles.CategoryDict.ImplictIngredientCategory(
                         "meatystew", "fruit-extra"),
                     fruit_extra.Categories[0].Input);
@@ -52,7 +52,7 @@ public class RecipeCondition {
 
     Real.SlotCondition meal_egg_extra =
         ccond.Slots.First(s => s.Code == "egg-extra");
-    Assert.AreEqual(1, meal_egg_extra.Categories.Length);
+    Assert.HasCount(1, meal_egg_extra.Categories);
     Assert.AreEqual(
         new AssetLocation("gourmandimportrecipe", "meatystew.egg-extra"),
         meal_egg_extra.Categories[0].Input);
@@ -69,7 +69,7 @@ public class RecipeCondition {
             LoadAssets.Server.Api.Logger);
     List<string> implicits =
         condition.Resolve(cooking, LoadAssets.Server.Api.Logger);
-    Assert.AreEqual(0, implicits.Count);
+    Assert.IsEmpty(implicits);
 
     Block bowl = LoadAssets.GetBlock("game", "bowl-blue-meal");
     Assert.IsNotNull(bowl);
@@ -79,9 +79,8 @@ public class RecipeCondition {
     Assert.IsFalse(condition.IsMatch(Resolver.Resolver, Resolver.CatDict,
                                      new ItemStack(bowl)));
 
-    Assert.AreEqual(
-        0, condition.EnumerateMatches(Resolver.Resolver, Resolver.CatDict, null)
-               .Count());
+    Assert.IsEmpty(
+        condition.EnumerateMatches(Resolver.Resolver, Resolver.CatDict, null));
   }
 
   [TestMethod]
@@ -95,8 +94,8 @@ public class RecipeCondition {
             LoadAssets.Server.Api.Logger);
     List<string> implicits =
         condition.Resolve(cooking, LoadAssets.Server.Api.Logger);
-    Assert.IsTrue(implicits.Count > 0);
+    Assert.IsNotEmpty(implicits);
 
-    Assert.IsTrue(condition.ContentConditions.Count > 1);
+    Assert.IsGreaterThan(1, condition.ContentConditions.Count);
   }
 }

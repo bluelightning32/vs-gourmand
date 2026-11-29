@@ -11,7 +11,7 @@ public class CategoryCondition {
 
   public CategoryCondition() {
     _resolver = new(LoadAssets.Server.World, LoadAssets.Server.Api.Logger);
-    string rulesJson = @"
+    const string rulesJson = @"
     [
       {
         code: { match: ""game:fruit-*"", type: ""item"" },
@@ -45,7 +45,7 @@ public class CategoryCondition {
 
   [TestMethod]
   public void IsMatch() {
-    string json = @"
+    const string json = @"
     {
       input: ""cat1"",
     }
@@ -67,7 +67,7 @@ public class CategoryCondition {
 
   [TestMethod]
   public void EnumerateMatchesExistingNull() {
-    string json = @"
+    const string json = @"
     {
       input: ""cat1"",
     }
@@ -77,24 +77,23 @@ public class CategoryCondition {
                                                                    "gourmand");
 
     List<ItemStack> matches =
-        cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, null)
-            .ToList();
+        [..cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, null)];
 
     List<CollectibleObject> collectibles =
-        matches.Select(c => c.Collectible).ToList();
-    CollectionAssert.Contains(collectibles,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.Contains(collectibles,
-                              LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(
-        collectibles, LoadAssets.GetItem("game", "fruit-cranberry"));
-    CollectionAssert.DoesNotContain(collectibles,
-                                    LoadAssets.GetItem("game", "firestarter"));
+        [..matches.Select(c => c.Collectible)];
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"),
+                    collectibles);
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-blueberry"),
+                    collectibles);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-cranberry"),
+                          collectibles);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"),
+                          collectibles);
   }
 
   [TestMethod]
   public void EnumerateMatchesExisting() {
-    string json = @"
+    const string json = @"
     {
       input: ""cat1"",
     }
@@ -103,31 +102,31 @@ public class CategoryCondition {
         JsonObject.FromJson(json).AsObject<Real.CategoryCondition>(null,
                                                                    "gourmand");
 
-    List<ItemStack> matches =
-        new() { new ItemStack(LoadAssets.GetItem("game", "fruit-pineapple"), 2),
-                new ItemStack(LoadAssets.GetItem("game", "fruit-cranberry"), 2),
-                new ItemStack(LoadAssets.GetItem("game", "firestarter"), 2) };
-    matches =
-        cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, matches)
-            .ToList();
+    List<ItemStack> matches = [
+      new ItemStack(LoadAssets.GetItem("game", "fruit-pineapple"), 2),
+      new ItemStack(LoadAssets.GetItem("game", "fruit-cranberry"), 2),
+      new ItemStack(LoadAssets.GetItem("game", "firestarter"), 2)
+    ];
+    matches = [..cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict,
+                                       matches)];
 
     List<CollectibleObject> collectibles =
-        matches.Select(c => c.Collectible).ToList();
-    CollectionAssert.Contains(collectibles,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(
-        collectibles, LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(
-        collectibles, LoadAssets.GetItem("game", "fruit-cranberry"));
-    CollectionAssert.DoesNotContain(collectibles,
-                                    LoadAssets.GetItem("game", "firestarter"));
+        [..matches.Select(c => c.Collectible)];
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"),
+                    collectibles);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-blueberry"),
+                          collectibles);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-cranberry"),
+                          collectibles);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"),
+                          collectibles);
 
     Assert.IsTrue(matches.All(i => i.StackSize == 2));
   }
 
   [TestMethod]
   public void EnumeratePerDistinctExistingNull() {
-    string json = @"
+    const string json = @"
     {
       input: ""itemCat"",
       enumeratePerDistinct: 2
@@ -138,11 +137,10 @@ public class CategoryCondition {
                                                                    "gourmand");
 
     List<ItemStack> matches =
-        cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, null)
-            .ToList();
+        [..cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, null)];
 
     List<CollectibleObject> collectibles =
-        matches.Select(c => c.Collectible).ToList();
+        [..matches.Select(c => c.Collectible)];
     int foods = 0;
     int tools = 0;
     foreach (CollectibleObject c in collectibles) {
@@ -156,19 +154,18 @@ public class CategoryCondition {
         foods++;
         break;
       default:
-        Assert.Fail($"Unexpected category value {value.Value[0].ToString()}");
+        Assert.Fail($"Unexpected category value {value.Value[0]}");
         break;
       }
     }
     Assert.AreEqual(2, foods);
     Assert.AreEqual(1, tools);
-    CollectionAssert.Contains(collectibles,
-                              LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "firestarter"), collectibles);
   }
 
   [TestMethod]
   public void EnumeratePerDistinctExisting() {
-    string json = @"
+    const string json = @"
     {
       input: ""itemCat"",
       enumeratePerDistinct: 2
@@ -180,32 +177,31 @@ public class CategoryCondition {
 
     // fruit-cranberry will be filtered out, because there were 2 fruits before
     // it. firestarter will be kept, because it is the only tool.
-    List<ItemStack> matches =
-        new() { new ItemStack(LoadAssets.GetItem("game", "fruit-pineapple"), 2),
-                new ItemStack(LoadAssets.GetItem("game", "fruit-blueberry"), 2),
-                new ItemStack(LoadAssets.GetItem("game", "fruit-cranberry"), 2),
-                new ItemStack(LoadAssets.GetItem("game", "firestarter"), 2) };
-    matches =
-        cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, matches)
-            .ToList();
+    List<ItemStack> matches = [
+      new ItemStack(LoadAssets.GetItem("game", "fruit-pineapple"), 2),
+      new ItemStack(LoadAssets.GetItem("game", "fruit-blueberry"), 2),
+      new ItemStack(LoadAssets.GetItem("game", "fruit-cranberry"), 2),
+      new ItemStack(LoadAssets.GetItem("game", "firestarter"), 2)
+    ];
+    matches = [..cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict,
+                                       matches)];
 
     List<CollectibleObject> collectibles =
-        matches.Select(c => c.Collectible).ToList();
-    CollectionAssert.Contains(collectibles,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.Contains(collectibles,
-                              LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(
-        collectibles, LoadAssets.GetItem("game", "fruit-cranberry"));
-    CollectionAssert.Contains(collectibles,
-                              LoadAssets.GetItem("game", "firestarter"));
+        [..matches.Select(c => c.Collectible)];
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"),
+                    collectibles);
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-blueberry"),
+                    collectibles);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-cranberry"),
+                          collectibles);
+    Assert.Contains(LoadAssets.GetItem("game", "firestarter"), collectibles);
 
     Assert.IsTrue(matches.All(i => i.StackSize == 2));
   }
 
   [TestMethod]
   public void Categories2() {
-    string json = @"
+    const string json = @"
     {
       input: ""cat1"",
       outputs: [ ""output1"", ""output2"" ]
@@ -215,17 +211,18 @@ public class CategoryCondition {
         JsonObject.FromJson(json).AsObject<Real.CategoryCondition>(null,
                                                                    "gourmand");
 
-    CollectionAssert.AreEquivalent(
+    Assert.AreSequenceEqual(
         new List<AssetLocation>() {
           new("gourmand", "output1"),
           new("gourmand", "output2"),
         },
-        cond.Categories.ToList());
+        [..cond.Categories],
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void AppendValue() {
-    string json = @"
+    const string json = @"
     {
       input: ""cat1"",
       outputs: [ ""output1"", ""output2"" ]
@@ -236,8 +233,8 @@ public class CategoryCondition {
                                                                    "gourmand");
 
     ItemStack stack = new(LoadAssets.GetItem("game", "fruit-pineapple"));
-    IAttribute[] expected = { new LongAttribute(11) };
-    List<IAttribute> actual = new();
+    IAttribute[] expected = [new LongAttribute(11)];
+    List<IAttribute> actual = [];
     cond.AppendValue(_resolver.Resolver, _resolver.CatDict,
                      new("gourmand", "output1"), stack, actual);
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(actual, expected));

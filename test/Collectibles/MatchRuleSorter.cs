@@ -16,7 +16,7 @@ public class MatchRuleSorter {
 
   [TestMethod]
   public void OrderTwo() {
-    string json = @"
+    const string json = @"
     [
       {
         outputs: {
@@ -51,7 +51,7 @@ public class MatchRuleSorter {
 
   [TestMethod]
   public void OrderDiamond() {
-    string json = @"
+    const string json = @"
     [
       {
         categories: [ { input: ""A"" }, { input: ""B"" } ],
@@ -111,7 +111,7 @@ public class MatchRuleSorter {
 
   [TestMethod]
   public void DetectCycle() {
-    string json = @"
+    const string json = @"
     [
       {
         categories: [ { input: ""cat2"" } ],
@@ -135,7 +135,7 @@ public class MatchRuleSorter {
 
   [TestMethod]
   public void FilterDependsOn() {
-    string json = @"
+    const string json = @"
     [
       {
         dependsOn: [ { modId: ""survival"" } ],
@@ -152,9 +152,9 @@ public class MatchRuleSorter {
     ]";
     List<Real.MatchRule> rules = ParseRules(json);
     Real.MatchRuleSorter sorter = new(rules, LoadAssets.Server.Api.ModLoader);
-    CollectionAssert.AreEquivalent(
-        new RuleOrCategory[] { new(rules[0]),
-                               new(new AssetLocation("gourmand", "cat1")) },
-        sorter.Result);
+    Assert.AreSequenceEqual(
+        [new(rules[0]), new(new AssetLocation("gourmand", "cat1"))],
+        sorter.Result,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 }

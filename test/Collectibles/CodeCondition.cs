@@ -15,7 +15,7 @@ public class CodeCondition {
 
   [TestMethod]
   public void JsonParseOutputOptional() {
-    string json = @"
+    const string json = @"
     {
       match: ""fruit"",
       type: ""item""
@@ -24,13 +24,13 @@ public class CodeCondition {
     Real.CodeCondition cond =
         JsonObject.FromJson(json).AsObject<Real.CodeCondition>(null,
                                                                "gourmand");
-    Assert.AreEqual(Array.Empty<AssetLocation>(), cond.Outputs);
+    Assert.IsEmpty(cond.Outputs);
     Assert.AreEqual(new AssetLocation("gourmand", "fruit"), cond.Match);
   }
 
   [TestMethod]
   public void JsonParseMatchRequired() {
-    string json = @"
+    const string json = @"
     {
     }
     ";
@@ -42,7 +42,7 @@ public class CodeCondition {
 
   [TestMethod]
   public void EnumerateMatchesExistingNull() {
-    string json = @"
+    const string json = @"
     {
       match: ""game:fruit-*"", type: ""item""
     }
@@ -53,17 +53,14 @@ public class CodeCondition {
     List<CollectibleObject> matches = null;
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-blueberry"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void EnumerateMatchesExisting() {
-    string json = @"
+    const string json = @"
     {
       match: ""game:fruit-*"", type: ""item""
     }
@@ -71,22 +68,21 @@ public class CodeCondition {
     Real.CodeCondition cond =
         JsonObject.FromJson(json).AsObject<Real.CodeCondition>(null,
                                                                "gourmand");
-    List<CollectibleObject> matches =
-        new() { LoadAssets.GetItem("game", "fruit-pineapple"),
-                LoadAssets.GetItem("game", "firestarter") };
+    List<CollectibleObject> matches = [
+      LoadAssets.GetItem("game", "fruit-pineapple"),
+      LoadAssets.GetItem("game", "firestarter")
+    ];
     cond.EnumerateMatches(_resolver, ref matches);
 
-    CollectionAssert.Contains(matches,
-                              LoadAssets.GetItem("game", "fruit-pineapple"));
-    CollectionAssert.DoesNotContain(
-        matches, LoadAssets.GetItem("game", "fruit-blueberry"));
-    CollectionAssert.DoesNotContain(matches,
-                                    LoadAssets.GetItem("game", "firestarter"));
+    Assert.Contains(LoadAssets.GetItem("game", "fruit-pineapple"), matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "fruit-blueberry"),
+                          matches);
+    Assert.DoesNotContain(LoadAssets.GetItem("game", "firestarter"), matches);
   }
 
   [TestMethod]
   public void GetCategoriesOutputEmpty() {
-    string json = @"
+    const string json = @"
     {
       match: ""game:fruit-*"", type: ""item""
     }
@@ -97,13 +93,12 @@ public class CodeCondition {
     Dictionary<AssetLocation, IAttribute[]> categories =
         new(cond.GetCategories(_resolver.Resolver, _resolver.CatDict,
                                LoadAssets.GetItem("game", "fruit-pineapple")));
-    CollectionAssert.AreEqual(
-        categories, Array.Empty<KeyValuePair<AssetLocation, IAttribute[]>>());
+    Assert.AreSequenceEqual(categories, []);
   }
 
   [TestMethod]
   public void GetCategoriesOutput2() {
-    string json = @"
+    const string json = @"
     {
       match: ""game:fruit-*"", type: ""item"",
       outputs: [""category1"", ""category2""]
@@ -127,7 +122,7 @@ public class CodeCondition {
 
   [TestMethod]
   public void Categories2() {
-    string json = @"
+    const string json = @"
     {
       match: ""game:fruit-*"", type: ""item"",
       outputs: [""category1"", ""category2""]
@@ -136,17 +131,18 @@ public class CodeCondition {
     Real.CodeCondition cond =
         JsonObject.FromJson(json).AsObject<Real.CodeCondition>(null,
                                                                "gourmand");
-    CollectionAssert.AreEquivalent(
+    Assert.AreSequenceEqual(
         new List<AssetLocation>() {
           new("gourmand", "category1"),
           new("gourmand", "category2"),
         },
-        cond.Categories.ToList());
+        [..cond.Categories],
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void GetCategoriesTrimStartParts() {
-    string json = @"
+    const string json = @"
     {
       match: ""game:fruit-*"", type: ""item"",
       trimstartparts: 1,

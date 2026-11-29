@@ -12,29 +12,29 @@ public class LoadAssets {
   // This property is set by the test framework:
   // https://learn.microsoft.com/en-us/visualstudio/test/how-to-create-a-data-driven-unit-test?view=vs-2022#add-a-testcontext-to-the-test-class
   public TestContext TestContext { get; set; } = null!;
-  public static ServerMain Server = null;
+  public static ServerMain Server { get; private set; } = null;
 
   public static ICoreServerAPI ServerApi => (ICoreServerAPI)Server.Api;
 
   [AssemblyInitialize()]
-  public static void AssemblyInitialize(TestContext context) {
+  public static void AssemblyInitialize(TestContext _) {
     Dictionary<AssetCategory, HashSet<string>> allow =
         new() { [AssetCategory.itemtypes] =
-                    new() { "fruit.json", "firestarter.json", "fishfillet.json",
-                            "tongs.json", "vegetable.json",
-                            // Allow meatystew.topping to be loaded to prevent a
-                            // Gourmand warning during the unit tests.
-                            "jamhoneyportion.json", "honeyportion.json",
-                            // Allow meatystew.egg-base to be loaded to prevent
-                            // a Gourmand warning during the unit tests.
-                            "egg.json" },
+                    [
+                      "fruit.json", "firestarter.json", "fishfillet.json",
+                      "tongs.json", "vegetable.json",
+                      // Allow meatystew.topping to be loaded to prevent a
+                      // Gourmand warning during the unit tests.
+                      "jamhoneyportion.json", "honeyportion.json",
+                      // Allow meatystew.egg-base to be loaded to prevent
+                      // a Gourmand warning during the unit tests.
+                      "egg.json"
+                    ],
                 [AssetCategory.blocktypes] =
-                    new() { "bowl-meal.json", "egg.json", "mushroom.json",
-                            "pie.json" },
+                    ["bowl-meal.json", "egg.json", "mushroom.json", "pie.json"],
                 [AssetCategory.recipes] =
-                    new() { "leather.json", "meatystew.json",
-                            "vegetablestew.json" } };
-    Server = ServerApiWithAssets.Create(allow);
+                    ["leather.json", "meatystew.json", "vegetablestew.json"] };
+    Server = Util.ServerApiWithAssets.Create(allow);
   }
 
   [AssemblyCleanup()]
@@ -83,17 +83,16 @@ public class LoadAssets {
   public static void AssertCategoriesEqual(
       IEnumerable<KeyValuePair<AssetLocation, IAttribute[]>> expected,
       IEnumerable<KeyValuePair<AssetLocation, IAttribute[]>> actual) {
-    CollectionAssert.AreEquivalent(
+    Assert.AreSequenceEqual(
         expected
             .Select<KeyValuePair<AssetLocation, IAttribute[]>,
                     KeyValuePair<AssetLocation, Real.CategoryValue>>(
-                (p) => new(p.Key, new(1, p.Value.ToList())))
+                (p) => new(p.Key, new(1, [..p.Value])))
             .ToList(),
-        actual
-            .Select<KeyValuePair<AssetLocation, IAttribute[]>,
-                    KeyValuePair<AssetLocation, Real.CategoryValue>>(
-                (p) => new(p.Key, new(1, p.Value.ToList())))
-            .ToList());
+        [..actual.Select<KeyValuePair<AssetLocation, IAttribute[]>,
+                         KeyValuePair<AssetLocation, Real.CategoryValue>>(
+            (p) => new(p.Key, new(1, [..p.Value])))],
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   public static void AssertCategoriesEqual(
@@ -101,7 +100,7 @@ public class LoadAssets {
       IEnumerable<KeyValuePair<AssetLocation, IAttribute[]>> actual) {
     AssertCategoriesEqual(
         expected.Select((p) => new KeyValuePair<AssetLocation, IAttribute[]>(
-                            p.Key, new IAttribute[] { p.Value })),
+                            p.Key, [p.Value])),
         actual);
   }
 }

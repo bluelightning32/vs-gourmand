@@ -2,7 +2,7 @@ using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 
-namespace Gourmand.Test;
+namespace Gourmand.Test.Util;
 
 class FakeTranslationService : ITranslationService {
   public EnumLinebreakBehavior LineBreakBehavior =>

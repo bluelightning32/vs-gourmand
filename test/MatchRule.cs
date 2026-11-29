@@ -17,7 +17,7 @@ public class MatchRule {
   static MatchRule() {
     Resolver = new(LoadAssets.Server.World, LoadAssets.Server.Api.Logger);
 
-    string rulesJson = @"
+    const string rulesJson = @"
     [
       {
         code : {
@@ -57,7 +57,7 @@ public class MatchRule {
 
   [TestMethod]
   public void IsMatchCategory() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container""
@@ -78,7 +78,7 @@ public class MatchRule {
 
   [TestMethod]
   public void IsMatchAttribute() {
-    string json = @"
+    const string json = @"
     {
       attributes: [
         {
@@ -102,7 +102,7 @@ public class MatchRule {
 
   [TestMethod]
   public void IsMatchContents() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container""
@@ -146,34 +146,31 @@ public class MatchRule {
     // Not a match without contents
     Assert.IsFalse(rule.IsMatch(Resolver.Resolver, Resolver.CatDict, meal));
 
-    Real.ContentBuilder.SetContents(Resolver.Resolver, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                      new(pineapple),
-                                    });
+    Real.ContentBuilder.SetContents(Resolver.Resolver, meal, [
+      new(fishRaw),
+      new(fishRaw),
+      new(pineapple),
+    ]);
     Assert.IsTrue(rule.IsMatch(Resolver.Resolver, Resolver.CatDict, meal));
 
     // Not a match with too much fruit.
-    Real.ContentBuilder.SetContents(Resolver.Resolver, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                      new(pineapple),
-                                      new(pineapple),
-                                    });
+    Real.ContentBuilder.SetContents(Resolver.Resolver, meal, [
+      new(fishRaw),
+      new(fishRaw),
+      new(pineapple),
+      new(pineapple),
+    ]);
     Assert.IsFalse(rule.IsMatch(Resolver.Resolver, Resolver.CatDict, meal));
   }
 
   [TestMethod]
   public void EnumerateMatches() {
     List<CollectibleObject> allBowls =
-        Resolver.CatDict.EnumerateMatches("gourmand:edible-meal-container")
-            .ToList();
+        [..Resolver.CatDict.EnumerateMatches("gourmand:edible-meal-container")];
     Assert.IsTrue(allBowls.All(c => c.Code.BeginsWith("game", "bowl-")));
     Assert.IsGreaterThan(1, allBowls.Count);
 
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container""
@@ -191,7 +188,7 @@ public class MatchRule {
     Block bowl = LoadAssets.GetBlock("game", "bowl-blue-meal");
     Assert.IsNotNull(bowl);
     List<ItemStack> matches =
-        rule.EnumerateMatches(Resolver.Resolver, Resolver.CatDict).ToList();
+        [..rule.EnumerateMatches(Resolver.Resolver, Resolver.CatDict)];
     Assert.IsTrue(matches.All(s => allBowls.Contains(s.Collectible)));
     foreach (ItemStack s in matches) {
       Assert.IsTrue(new string[] { "meatystew", "vegetablestew" }.Contains(
@@ -201,7 +198,7 @@ public class MatchRule {
 
   [TestMethod]
   public void EnumerateMatchesContents() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container""
@@ -241,27 +238,25 @@ public class MatchRule {
     Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
 
     List<ItemStack> matches =
-        rule.EnumerateMatches(Resolver.Resolver, Resolver.CatDict).ToList();
+        [..rule.EnumerateMatches(Resolver.Resolver, Resolver.CatDict)];
     Assert.IsTrue(matches.Select(s => s.Collectible)
                       .All(c => c.Code.Path.StartsWith("bowl-") &&
                                 c.Code.Path.EndsWith("-meal")));
     Assert.IsTrue(
         matches.Select(s => (string)s.Attributes["recipeCode"].GetValue())
             .All(r => r == "meatystew"));
-    List<List<CollectibleObject>> matchContents =
-        matches
-            .Select(s => Real.ContentBuilder.GetContents(Resolver.Resolver, s)
-                             .Select(s => s.Collectible)
-                             .ToList())
-            .ToList();
-    Assert.IsTrue(matchContents.Any(c => c.Contains(pineapple)));
+    List<List<CollectibleObject>> matchContents = [..matches.Select(
+        s => Real.ContentBuilder.GetContents(Resolver.Resolver, s)
+                 .Select(s => s.Collectible)
+                 .ToList())];
+    Assert.Contains(c => c.Contains(pineapple), matchContents);
     Assert.IsTrue(matchContents.All(c => c.Count >= 2 && c.Count <= 3));
-    Assert.IsTrue(matchContents.Any(c => c.Count == 2));
+    Assert.Contains(c => c.Count == 2, matchContents);
   }
 
   [TestMethod]
   public void EnumerateMatchesMinContentsSlots() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container""
@@ -295,23 +290,20 @@ public class MatchRule {
     Assert.IsNotNull(bowl);
 
     List<ItemStack> matches =
-        rule.EnumerateMatches(Resolver.Resolver, Resolver.CatDict).ToList();
-    Assert.IsTrue(matches.Count > 0);
+        [..rule.EnumerateMatches(Resolver.Resolver, Resolver.CatDict)];
+    Assert.IsNotEmpty(matches);
     Assert.IsTrue(matches.Select(s => s.Collectible)
                       .All(c => c.Code.Path.StartsWith("bowl-") &&
                                 c.Code.Path.EndsWith("-meal")));
 
-    List<List<ItemStack>> matchContents =
-        matches
-            .Select(s => Real.ContentBuilder.GetContents(Resolver.Resolver, s)
-                             .ToList())
-            .ToList();
+    List<List<ItemStack>> matchContents = [..matches.Select(
+        s => Real.ContentBuilder.GetContents(Resolver.Resolver, s).ToList())];
     Assert.IsTrue(matchContents.All(c => c.Count == 6));
   }
 
   [TestMethod]
   public void OutputCategories() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container"",
@@ -361,8 +353,8 @@ public class MatchRule {
     ";
     Real.MatchRule rule =
         JsonObject.FromJson(json).AsObject<Real.MatchRule>(null, "gourmand");
-    CollectionAssert.AreEquivalent(
-        new AssetLocation[] {
+    Assert.AreSequenceEqual(
+        [
           new("gourmand", "category-output"),
           new("gourmand", "attribute-output1"),
           new("gourmand", "attribute-output2"),
@@ -372,13 +364,14 @@ public class MatchRule {
           new("gourmand", "content-count-output2"),
           new("gourmand", "rule-delete"),
           new("gourmand", "rule-output"),
-        },
-        rule.OutputCategories.ToList());
+        ],
+        rule.OutputCategories.ToList(),
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void GetValueContents() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container"",
@@ -425,37 +418,34 @@ public class MatchRule {
     Item fishRaw = LoadAssets.GetItem("game", "fish-raw");
     Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
 
-    Real.ContentBuilder.SetContents(Resolver.Resolver, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                    });
+    Real.ContentBuilder.SetContents(Resolver.Resolver, meal, [
+      new(fishRaw),
+      new(fishRaw),
+    ]);
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute(fishRaw.Code.ToString()) },
+        [new StringAttribute(fishRaw.Code.ToString())],
         rule.GetValue(
             Resolver.Resolver, Resolver.CatDict,
             new AssetLocation("gourmand", "contains-meal-protein-base"),
             meal)));
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] {},
-        rule.GetValue(Resolver.Resolver, Resolver.CatDict,
-                      new AssetLocation("gourmand", "contains-meal-fruit"),
-                      meal)));
+        [], rule.GetValue(Resolver.Resolver, Resolver.CatDict,
+                          new AssetLocation("gourmand", "contains-meal-fruit"),
+                          meal)));
 
-    Real.ContentBuilder.SetContents(Resolver.Resolver, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                      new(pineapple),
-                                    });
+    Real.ContentBuilder.SetContents(Resolver.Resolver, meal, [
+      new(fishRaw),
+      new(fishRaw),
+      new(pineapple),
+    ]);
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute(fishRaw.Code.ToString()) },
+        [new StringAttribute(fishRaw.Code.ToString())],
         rule.GetValue(
             Resolver.Resolver, Resolver.CatDict,
             new AssetLocation("gourmand", "contains-meal-protein-base"),
             meal)));
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute(pineapple.Code.ToString()) },
+        [new StringAttribute(pineapple.Code.ToString())],
         rule.GetValue(Resolver.Resolver, Resolver.CatDict,
                       new AssetLocation("gourmand", "contains-meal-fruit"),
                       meal)));
@@ -463,7 +453,7 @@ public class MatchRule {
 
   [TestMethod]
   public void GetValueOutputs() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container"",
@@ -480,14 +470,14 @@ public class MatchRule {
     ItemStack meal = new(bowl);
 
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new LongAttribute(1) },
+        [new LongAttribute(1)],
         rule.GetValue(Resolver.Resolver, Resolver.CatDict,
                       new AssetLocation("gourmand", "edible"), meal)));
   }
 
   [TestMethod]
   public void ResolveImports() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container"",
@@ -505,12 +495,12 @@ public class MatchRule {
     List<string> implicits =
         rule.ResolveImports(cooking, LoadAssets.Server.Api.Logger);
 
-    CollectionAssert.Contains(implicits, "protein-base");
+    Assert.Contains("protein-base", implicits);
   }
 
   [TestMethod]
   public void ResolveImportsMissingRecipe() {
-    string json = @"
+    const string json = @"
     {
       category: {
         input: ""edible-meal-container"",
@@ -527,7 +517,7 @@ public class MatchRule {
             LoadAssets.Server.Api.Logger);
     List<string> implicits =
         rule.ResolveImports(cooking, LoadAssets.Server.Api.Logger);
-    Assert.AreEqual(0, implicits.Count);
+    Assert.IsEmpty(implicits);
 
     Block bowl = LoadAssets.GetBlock("game", "bowl-blue-meal");
     Assert.IsNotNull(bowl);
@@ -537,7 +527,6 @@ public class MatchRule {
     Assert.IsFalse(
         rule.IsMatch(Resolver.Resolver, Resolver.CatDict, new ItemStack(bowl)));
 
-    Assert.AreEqual(
-        0, rule.EnumerateMatches(Resolver.Resolver, Resolver.CatDict).Count());
+    Assert.IsEmpty(rule.EnumerateMatches(Resolver.Resolver, Resolver.CatDict));
   }
 }

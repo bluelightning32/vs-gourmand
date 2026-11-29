@@ -17,7 +17,7 @@ public class AttributeCondition {
 
   [TestMethod]
   public void IsMatch() {
-    string json = @"
+    const string json = @"
     {
       path: [""pieSize""],
       value: 1
@@ -42,13 +42,13 @@ public class AttributeCondition {
     stack.Attributes.SetLong("pieSize", 2);
     Assert.IsFalse(cond.IsMatch(_resolver.Resolver, _resolver.CatDict, stack));
 
-    stack.Attributes["pieSize"] = new IntArrayAttribute(new int[] { 1 });
+    stack.Attributes["pieSize"] = new IntArrayAttribute([1]);
     Assert.IsFalse(cond.IsMatch(_resolver.Resolver, _resolver.CatDict, stack));
   }
 
   [TestMethod]
   public void IsMatchNoCast() {
-    string json = @"
+    const string json = @"
     {
       path: [""pieSize""],
       value: 1,
@@ -74,13 +74,13 @@ public class AttributeCondition {
     stack.Attributes.SetLong("pieSize", 2);
     Assert.IsFalse(cond.IsMatch(_resolver.Resolver, _resolver.CatDict, stack));
 
-    stack.Attributes["pieSize"] = new IntArrayAttribute(new int[] { 1 });
+    stack.Attributes["pieSize"] = new IntArrayAttribute([1]);
     Assert.IsFalse(cond.IsMatch(_resolver.Resolver, _resolver.CatDict, stack));
   }
 
   [TestMethod]
   public void EnumerateMatchesExistingNull() {
-    string json = @"
+    const string json = @"
     {
       path: [""pieSize""],
       value: 1
@@ -91,14 +91,13 @@ public class AttributeCondition {
                                                                     "gourmand");
 
     List<ItemStack> matches =
-        cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, null)
-            .ToList();
-    CollectionAssert.AreEqual(Array.Empty<ItemStack>(), matches);
+        [..cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, null)];
+    Assert.AreSequenceEqual([], matches);
   }
 
   [TestMethod]
   public void EnumerateMatchesSetAttribute() {
-    string json = @"
+    const string json = @"
     {
       path: [""pieSize""],
       value: 1
@@ -108,24 +107,23 @@ public class AttributeCondition {
         JsonObject.FromJson(json).AsObject<Real.AttributeCondition>(null,
                                                                     "gourmand");
 
-    List<ItemStack> originalMatches =
-        new() { new ItemStack(LoadAssets.GetBlock("game", "pie-perfect"), 2),
-                new ItemStack(LoadAssets.GetBlock("game", "pie-charred"), 2) };
+    List<ItemStack> originalMatches = [
+      new ItemStack(LoadAssets.GetBlock("game", "pie-perfect"), 2),
+      new ItemStack(LoadAssets.GetBlock("game", "pie-charred"), 2)
+    ];
     originalMatches[1].Attributes.SetInt("pieSize", 5);
-    List<ItemStack> matches = originalMatches.ToList();
-    matches =
-        cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict, matches)
-            .ToList();
+    List<ItemStack> matches = [..originalMatches];
+    matches = [..cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict,
+                                       matches)];
 
-    CollectionAssert.AreEqual(
-        originalMatches.Select(c => c.Collectible).ToList(),
-        matches.Select(c => c.Collectible).ToList());
+    Assert.AreSequenceEqual(originalMatches.ConvertAll(c => c.Collectible),
+                            matches.ConvertAll(c => c.Collectible));
     Assert.IsTrue(matches.All(i => i.Attributes.GetAsInt("pieSize") == 1));
   }
 
   [TestMethod]
   public void EnumerateMatchesEnumerateValues() {
-    string json = @"
+    const string json = @"
     {
       path: [""pieSize""],
       enumerateValues: [1, 2]
@@ -135,28 +133,27 @@ public class AttributeCondition {
         JsonObject.FromJson(json).AsObject<Real.AttributeCondition>(null,
                                                                     "gourmand");
 
-    List<ItemStack> originalMatches =
-        new() { new ItemStack(LoadAssets.GetBlock("game", "pie-perfect"), 2),
-                new ItemStack(LoadAssets.GetBlock("game", "pie-charred"), 2) };
+    List<ItemStack> originalMatches = [
+      new ItemStack(LoadAssets.GetBlock("game", "pie-perfect"), 2),
+      new ItemStack(LoadAssets.GetBlock("game", "pie-charred"), 2)
+    ];
     originalMatches[1].Attributes.SetInt("pieSize", 5);
-    List<ItemStack> matches =
-        cond.EnumerateMatches(_resolver.Resolver, _resolver.CatDict,
-                              originalMatches)
-            .ToList();
+    List<ItemStack> matches = [..cond.EnumerateMatches(
+        _resolver.Resolver, _resolver.CatDict, originalMatches)];
 
-    CollectionAssert.AreEqual(
-        originalMatches.Select(c => c.Collectible).ToHashSet().ToList(),
-        matches.Select(c => c.Collectible).ToHashSet().ToList());
+    Assert.AreSequenceEqual(
+        [..originalMatches.Select(c => c.Collectible).ToHashSet()],
+        [..matches.Select(c => c.Collectible).ToHashSet()]);
     Assert.AreEqual(2,
                     matches.Count(i => i.Attributes.GetAsInt("pieSize") == 1));
     Assert.AreEqual(2,
                     matches.Count(i => i.Attributes.GetAsInt("pieSize") == 2));
-    Assert.AreEqual(originalMatches.Count * 2, matches.Count);
+    Assert.HasCount(originalMatches.Count * 2, matches);
   }
 
   [TestMethod]
   public void SaveRestore() {
-    string json = @"
+    const string json = @"
     {
       path: [""pieSize""],
       outputs: [ ""output1"" ],
@@ -178,7 +175,7 @@ public class AttributeCondition {
 
   [TestMethod]
   public void Categories2() {
-    string json = @"
+    const string json = @"
     {
       path: [""pieSize""],
       value: 1,
@@ -189,17 +186,18 @@ public class AttributeCondition {
         JsonObject.FromJson(json).AsObject<Real.AttributeCondition>(null,
                                                                     "gourmand");
 
-    CollectionAssert.AreEquivalent(
+    Assert.AreSequenceEqual(
         new List<AssetLocation>() {
           new("gourmand", "output1"),
           new("gourmand", "output2"),
         },
-        cond.Categories.ToList());
+        [..cond.Categories],
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void AppendValue() {
-    string json = @"
+    const string json = @"
     {
       path: [""pieSize""],
       outputs: [ ""output1"", ""output2"" ]
@@ -211,8 +209,8 @@ public class AttributeCondition {
 
     ItemStack stack = new(LoadAssets.GetItem("game", "fruit-pineapple"));
     stack.Attributes.SetInt("pieSize", 5);
-    IAttribute[] expected = { new IntAttribute(5) };
-    List<IAttribute> actual = new();
+    IAttribute[] expected = [new IntAttribute(5)];
+    List<IAttribute> actual = [];
     cond.AppendValue(_resolver.Resolver, _resolver.CatDict,
                      new("gourmand", "output1"), stack, actual);
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(actual, expected));

@@ -8,17 +8,13 @@ using Vintagestory.Common;
 using Vintagestory.GameContent;
 using Vintagestory.Server;
 
-namespace Gourmand.Test;
+namespace Gourmand.Test.Util;
 
-public class FilterOrigin : IAssetOrigin {
-  private readonly IAssetOrigin _original;
-  private readonly Dictionary<AssetCategory, HashSet<string>> _allow;
-
-  public FilterOrigin(IAssetOrigin original,
-                      Dictionary<AssetCategory, HashSet<string>> allow) {
-    _original = original;
-    _allow = allow;
-  }
+public class FilterOrigin(IAssetOrigin original,
+                          Dictionary<AssetCategory, HashSet<string>> allow)
+    : IAssetOrigin {
+  private readonly IAssetOrigin _original = original;
+  private readonly Dictionary<AssetCategory, HashSet<string>> _allow = allow;
 
   public string OriginPath => _original.OriginPath;
 
@@ -48,7 +44,7 @@ public class FilterOrigin : IAssetOrigin {
   public bool TryLoadAsset(IAsset asset) => _original.TryLoadAsset(asset);
 }
 
-class ServerApiWithAssets {
+static class ServerApiWithAssets {
   public static string GourmandResourcesPath {
     get {
       string path = File.ReadAllText("resourcespath.txt").Trim();
@@ -66,8 +62,8 @@ class ServerApiWithAssets {
     string vsPath = Environment.GetEnvironmentVariable("VINTAGE_STORY");
 
     PropertyInfo assetsPathProp = typeof(GamePaths).GetProperty("AssetsPath");
-    assetsPathProp.GetSetMethod(true).Invoke(
-        null, new object[] { Path.Combine(vsPath, "assets") });
+    assetsPathProp.GetSetMethod(true).Invoke(null,
+                                             [Path.Combine(vsPath, "assets")]);
     // Even the NullLogger tries to archive old log files in the log directory.
     Directory.CreateDirectory(GamePaths.Logs);
     if (!logDebug && ServerMain.Logger == null) {
@@ -76,10 +72,10 @@ class ServerApiWithAssets {
 
     Lang.ChangeLanguage("en");
     Lang.AvailableLanguages.Add(Lang.CurrentLocale,
-                                new FakeTranslationService());
+                                new Util.FakeTranslationService());
 
     StartServerArgs serverArgs = new();
-    string[] rawArgs = Array.Empty<string>();
+    string[] rawArgs = [];
     ServerProgramArgs programArgs = new();
     ServerMain server = new(serverArgs, rawArgs, programArgs, false);
     // This creates a ServerCoreAPI and sets server.api.
@@ -93,7 +89,7 @@ class ServerApiWithAssets {
     server.ModEventManager = new ServerEventManager(server);
     server.EventManager =
         new CoreServerEventManager(server, server.ModEventManager);
-    server.PlayerDataManager = new(server) { PlayerDataByUid = new() };
+    server.PlayerDataManager = new(server) { PlayerDataByUid = [] };
 
     server.AssetManager =
         new AssetManager(GamePaths.AssetsPath, EnumAppSide.Server);
@@ -129,28 +125,26 @@ class ServerApiWithAssets {
         "modLoader", BindingFlags.Instance | BindingFlags.NonPublic);
     modLoaderField.SetValue(api, loader);
 
-    Type[] loadMods = new Type[] { typeof(Vintagestory.ServerMods.Core),
-                                   typeof(SurvivalCoreSystem) };
+    Type[] loadMods =
+        [typeof(Vintagestory.ServerMods.Core), typeof(SurvivalCoreSystem)];
 
     MethodInfo loadModInfoFromModInfoAttribute =
         typeof(ModContainer)
             .GetMethod("LoadModInfoFromModInfoAttribute",
                        BindingFlags.Instance | BindingFlags.NonPublic);
     PropertyInfo infoProperty = typeof(Mod).GetProperty("Info");
-    List<ModContainer> mods = new();
+    List<ModContainer> mods = [];
     foreach (Type modType in loadMods) {
       ModInfoAttribute info =
           modType.Assembly.GetCustomAttribute<ModInfoAttribute>();
 
       ModContainer modContainer =
           new(new FileInfo(modType.Assembly.Location), api.Logger, logDebug);
-      object[] args = new object[] {
-        info, new List<Vintagestory.API.Common.ModDependency>(), null
-      };
+      object[] args =
+          [info, new List<Vintagestory.API.Common.ModDependency>(), null];
       ModInfo modInfo =
           (ModInfo)loadModInfoFromModInfoAttribute.Invoke(modContainer, args);
-      infoProperty.GetSetMethod(true).Invoke(modContainer,
-                                             new object[] { modInfo });
+      infoProperty.GetSetMethod(true).Invoke(modContainer, [modInfo]);
       mods.Add(modContainer);
     }
     // Add the project's mod to the list.
@@ -189,7 +183,7 @@ class ServerApiWithAssets {
             category != AssetCategory.worldproperties &&
             category != AssetCategory.config) {
           // Match nothing
-          allowAssetFiles.Add(category, new());
+          allowAssetFiles.Add(category, []);
         }
       }
     }

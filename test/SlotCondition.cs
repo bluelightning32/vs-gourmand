@@ -12,7 +12,7 @@ public class SlotCondition {
   static SlotCondition() {
     Resolver = new(LoadAssets.Server.World, LoadAssets.Server.Api.Logger);
 
-    string rulesJson = @"
+    const string rulesJson = @"
     [
       {
         nutritionProps : {
@@ -120,7 +120,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void IsMatchMin() {
-    string json = @"
+    const string json = @"
     {
       min: 2
     }
@@ -129,23 +129,21 @@ public class SlotCondition {
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
     Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
-    ItemStack[] contents;
 
     // When the minimum is not met, then the match fails and nothing is removed.
-    contents = new ItemStack[] { new(pineapple) };
+    ItemStack[] contents = [new(pineapple)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
 
     // When the minimum is met, the match succeeds and the matching stacks are
     // taken.
-    contents = new ItemStack[] { new(pineapple), new(pineapple) };
+    contents = [new(pineapple), new(pineapple)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsNull(contents[0]);
     Assert.IsNull(contents[1]);
 
     // Without a maximum, all matching stacks are accepted.
-    contents =
-        new ItemStack[] { new(pineapple), new(pineapple), new(pineapple) };
+    contents = [new(pineapple), new(pineapple), new(pineapple)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsNull(contents[0]);
     Assert.IsNull(contents[1]);
@@ -154,7 +152,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void IsMatchMax() {
-    string json = @"
+    const string json = @"
     {
       min: 0,
       max: 2
@@ -164,26 +162,24 @@ public class SlotCondition {
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
     Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
-    ItemStack[] contents;
 
     // 0 item stacks are accepted, because it is below the maximum.
-    contents = new ItemStack[] {};
+    ItemStack[] contents = [];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
 
     // 1 item stack is accepted, because it is below the maximum.
-    contents = new ItemStack[] { new(pineapple) };
+    contents = [new(pineapple)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsNull(contents[0]);
 
     // 2 item stacks are accepted, because they is below the maximum.
-    contents = new ItemStack[] { new(pineapple), new(pineapple) };
+    contents = [new(pineapple), new(pineapple)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsNull(contents[0]);
     Assert.IsNull(contents[1]);
 
     // Only 2 out of 3 item stacks are accepted, because the maximum is 2.
-    contents =
-        new ItemStack[] { new(pineapple), new(pineapple), new(pineapple) };
+    contents = [new(pineapple), new(pineapple), new(pineapple)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsNull(contents[0]);
     Assert.IsNull(contents[1]);
@@ -192,7 +188,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void IsMatchSlotRange() {
-    string json = @"
+    const string json = @"
     {
       slotBegin: 1,
       slotEnd: 5,
@@ -203,16 +199,14 @@ public class SlotCondition {
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
     Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
-    ItemStack[] contents;
 
     // The minimum is not met within the slot range.
-    contents = new ItemStack[] { new(pineapple), new(pineapple) };
+    ItemStack[] contents = [new(pineapple), new(pineapple)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
 
     // The minimum is met at the start of the range.
-    contents = new ItemStack[] { new(pineapple), new(pineapple), new(pineapple),
-                                 null };
+    contents = [new(pineapple), new(pineapple), new(pineapple), null];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsNotNull(contents[0]);
     Assert.IsNull(contents[1]);
@@ -220,9 +214,9 @@ public class SlotCondition {
     Assert.IsNull(contents[3]);
 
     // The minimum is met at the end of the range.
-    contents =
-        new ItemStack[] { new(pineapple), null,           null,
-                          new(pineapple), new(pineapple), new(pineapple) };
+    contents = [
+      new(pineapple), null, null, new(pineapple), new(pineapple), new(pineapple)
+    ];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     // Unchanged
     Assert.IsNotNull(contents[0]);
@@ -235,9 +229,10 @@ public class SlotCondition {
     Assert.IsNotNull(contents[5]);
 
     // The minimum is not met at the end of the range.
-    contents =
-        new ItemStack[] { new(pineapple), null,           null,          null,
-                          new(pineapple), new(pineapple), new(pineapple) };
+    contents = [
+      new(pineapple), null, null, null, new(pineapple), new(pineapple),
+      new(pineapple)
+    ];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsNotNull(contents[0]);
     Assert.IsNull(contents[1]);
@@ -250,7 +245,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void IsMatch2Categories() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       categories: [
@@ -269,27 +264,26 @@ public class SlotCondition {
     Item blueberry = LoadAssets.GetItem("game", "fruit-blueberry");
     Item cranberry = LoadAssets.GetItem("game", "fruit-cranberry");
     Item firestarter = LoadAssets.GetItem("game", "firestarter");
-    ItemStack[] contents;
 
     // blueberry is not in the overlap category
-    contents = new ItemStack[] { new(blueberry) };
+    ItemStack[] contents = [new(blueberry)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
 
     // firestarter is not in the overlap category
-    contents = new ItemStack[] { new(firestarter) };
+    contents = [new(firestarter)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
 
     // cranberry is in both
-    contents = new ItemStack[] { new(cranberry) };
+    contents = [new(cranberry)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsNull(contents[0]);
   }
 
   [TestMethod]
   public void IsMatchDistinctMin() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       categories: [
@@ -311,34 +305,29 @@ public class SlotCondition {
     Item cranberry = LoadAssets.GetItem("game", "fruit-cranberry");
     Item blackcurrant = LoadAssets.GetItem("game", "fruit-blackcurrant");
     Item onion = LoadAssets.GetItem("game", "vegetable-onion");
-    ItemStack[] contents;
 
     // not enough of either category
-    contents =
-        new ItemStack[] { new(pineapple), new(pineapple), new(pineapple) };
+    ItemStack[] contents = [new(pineapple), new(pineapple), new(pineapple)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
 
     // not enough of the pie-filling-category category
-    contents =
-        new ItemStack[] { new(pineapple), new(cranberry), new(blackcurrant) };
+    contents = [new(pineapple), new(cranberry), new(blackcurrant)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
 
     // not enough of the pie-filling category
-    contents = new ItemStack[] { new(pineapple), new(onion), new(onion) };
+    contents = [new(pineapple), new(onion), new(onion)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
 
     // enough of both categories
-    contents =
-        new ItemStack[] { new(pineapple), new(onion), new(blackcurrant) };
+    contents = [new(pineapple), new(onion), new(blackcurrant)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsTrue(contents.All(c => c == null));
 
     // enough of both categories, and more than enough of the pie-filling
-    contents = new ItemStack[] { new(pineapple), new(onion), new(blackcurrant),
-                                 new(cranberry) };
+    contents = [new(pineapple), new(onion), new(blackcurrant), new(cranberry)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     // All of the fruit should be accepted, even though they are above the
     // distinctMin.
@@ -347,7 +336,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void IsMatchDistinctMax() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       categories: [
@@ -369,34 +358,31 @@ public class SlotCondition {
     Item cranberry = LoadAssets.GetItem("game", "fruit-cranberry");
     Item blackcurrant = LoadAssets.GetItem("game", "fruit-blackcurrant");
     Item onion = LoadAssets.GetItem("game", "vegetable-onion");
-    ItemStack[] contents;
 
     // The same repeated item is not too much of either
-    contents =
-        new ItemStack[] { new(pineapple), new(pineapple), new(pineapple) };
+    ItemStack[] contents = [new(pineapple), new(pineapple), new(pineapple)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsTrue(contents.All(c => c == null));
 
     // 2 different pie-fillings is okay
-    contents = new ItemStack[] { new(pineapple), new(cranberry) };
+    contents = [new(pineapple), new(cranberry)];
     Assert.IsTrue(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
     Assert.IsTrue(contents.All(c => c == null));
 
     // 3 different pie-fillings is too much
-    contents =
-        new ItemStack[] { new(pineapple), new(cranberry), new(blackcurrant) };
+    contents = [new(pineapple), new(cranberry), new(blackcurrant)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
 
     // 2 different pie-filling-categories is too much
-    contents = new ItemStack[] { new(pineapple), new(onion) };
+    contents = [new(pineapple), new(onion)];
     Assert.IsFalse(cond.IsMatch(Resolver.Resolver, Resolver.CatDict, contents));
-    CollectionAssert.AllItemsAreNotNull(contents);
+    Assert.AreAllNotNull(contents);
   }
 
   [TestMethod]
   public void OutputCategories() {
-    string json = @"
+    const string json = @"
     {
       min: 2,
       countOutputs: [ ""count"" ],
@@ -417,18 +403,18 @@ public class SlotCondition {
     Real.SlotCondition cond =
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
-    CollectionAssert.AreEqual(
+    Assert.AreSequenceEqual(
         new List<AssetLocation>() { new("gourmand", "extra1"),
                                     new("gourmand", "pie-contents"),
                                     new("gourmand", "extra2"),
                                     new("gourmand", "pie-type"),
                                     new("gourmand", "count") },
-        cond.OutputCategories.ToList());
+        [..cond.OutputCategories]);
   }
 
   [TestMethod]
   public void AppendValueCount() {
-    string json = @"
+    const string json = @"
     {
       min: 2,
       countOutputs: [ ""count"" ]
@@ -439,22 +425,21 @@ public class SlotCondition {
                                                                "gourmand");
     Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
     for (int i = 2; i < 5; ++i) {
-      ItemStack[] contents =
-          Enumerable.Repeat(new ItemStack(pineapple), i).ToArray();
+      ItemStack[] contents = [..Enumerable.Repeat(new ItemStack(pineapple), i)];
 
-      List<IAttribute> result = new();
+      List<IAttribute> result = [];
       cond.AppendValue(Resolver.Resolver, Resolver.CatDict,
                        new AssetLocation("gourmand", "count"), contents,
                        result);
       Assert.IsTrue(contents.All(c => c == null));
-      Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-          new IAttribute[] { new IntAttribute(i) }, result));
+      Assert.IsTrue(
+          Real.CategoryValue.ValuesEqual([new IntAttribute(i)], result));
     }
   }
 
   [TestMethod]
   public void AppendValueDistinct() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       categories: [
@@ -482,74 +467,81 @@ public class SlotCondition {
     List<IAttribute> result;
 
     // The same fruit repeated
-    contents =
-        new ItemStack[] { new(pineapple), new(pineapple), new(pineapple) };
-    result = new();
+    contents = [new(pineapple), new(pineapple), new(pineapple)];
+    result = [];
     cond.AppendValue(Resolver.Resolver, Resolver.CatDict, pieFilling, contents,
                      result);
     Assert.IsTrue(contents.All(c => c == null));
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute("item"),
-                           new StringAttribute("game:fruit-pineapple") },
+        [
+          new StringAttribute("item"),
+          new StringAttribute("game:fruit-pineapple")
+        ],
         result));
 
-    contents =
-        new ItemStack[] { new(pineapple), new(pineapple), new(pineapple) };
-    result = new();
+    contents = [new(pineapple), new(pineapple), new(pineapple)];
+    result = [];
     cond.AppendValue(Resolver.Resolver, Resolver.CatDict, pieType, contents,
                      result);
     Assert.IsTrue(contents.All(c => c == null));
-    Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute("Fruit") }, result));
+    Assert.IsTrue(
+        Real.CategoryValue.ValuesEqual([new StringAttribute("Fruit")], result));
 
     // Two different fruits
-    contents = new ItemStack[] { new(pineapple), new(cranberry) };
-    result = new();
+    contents = [new(pineapple), new(cranberry)];
+    result = [];
     cond.AppendValue(Resolver.Resolver, Resolver.CatDict, pieFilling, contents,
                      result);
     Assert.IsTrue(contents.All(c => c == null));
     Assert.IsTrue(Real.CategoryValue.ValuesEqualEitherOrder(
-        new IAttribute[] { new StringAttribute("item"),
-                           new StringAttribute("game:fruit-pineapple") },
-        new IAttribute[] { new StringAttribute("item"),
-                           new StringAttribute("game:fruit-cranberry") },
+        [
+          new StringAttribute("item"),
+          new StringAttribute("game:fruit-pineapple")
+        ],
+        [
+          new StringAttribute("item"),
+          new StringAttribute("game:fruit-cranberry")
+        ],
         result));
 
-    contents = new ItemStack[] { new(pineapple), new(cranberry) };
-    result = new();
+    contents = [new(pineapple), new(cranberry)];
+    result = [];
     cond.AppendValue(Resolver.Resolver, Resolver.CatDict, pieType, contents,
                      result);
     Assert.IsTrue(contents.All(c => c == null));
-    Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute("Fruit") }, result));
+    Assert.IsTrue(
+        Real.CategoryValue.ValuesEqual([new StringAttribute("Fruit")], result));
 
     // Two different categories
-    contents = new ItemStack[] { new(pineapple), new(onion) };
-    result = new();
+    contents = [new(pineapple), new(onion)];
+    result = [];
     cond.AppendValue(Resolver.Resolver, Resolver.CatDict, pieFilling, contents,
                      result);
     Assert.IsTrue(contents.All(c => c == null));
     Assert.IsTrue(Real.CategoryValue.ValuesEqualEitherOrder(
-        new IAttribute[] { new StringAttribute("item"),
-                           new StringAttribute("game:fruit-pineapple") },
-        new IAttribute[] { new StringAttribute("item"),
-                           new StringAttribute("game:vegetable-onion") },
+        [
+          new StringAttribute("item"),
+          new StringAttribute("game:fruit-pineapple")
+        ],
+        [
+          new StringAttribute("item"),
+          new StringAttribute("game:vegetable-onion")
+        ],
         result));
 
-    contents = new ItemStack[] { new(pineapple), new(onion) };
-    result = new();
+    contents = [new(pineapple), new(onion)];
+    result = [];
     cond.AppendValue(Resolver.Resolver, Resolver.CatDict, pieType, contents,
                      result);
     Assert.IsTrue(contents.All(c => c == null));
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute("Fruit"),
-                           new StringAttribute("Vegetable") },
+        [new StringAttribute("Fruit"), new StringAttribute("Vegetable")],
         result));
   }
 
   [TestMethod]
   public void EnumerateMatchContentsNoCategories() {
-    string json = @"
+    const string json = @"
     {
       min: 2,
       enumerateMax: 1
@@ -561,10 +553,9 @@ public class SlotCondition {
     ItemStack[] contents = new ItemStack[5];
     Real.ContentBuilder builder = new(contents);
     int enumerated = 0;
-    foreach (var _ in cond.EnumerateMatchContents(Resolver.Resolver,
-                                                  Resolver.CatDict, builder,
-                                                  new ValueTuple[] { new() })) {
-      Assert.AreEqual(5, builder.Contents.Count);
+    foreach (var _ in cond.EnumerateMatchContents(
+                 Resolver.Resolver, Resolver.CatDict, builder, [new()])) {
+      Assert.HasCount(5, builder.Contents);
       Assert.IsNotNull(builder.Contents[0]);
       Assert.IsNotNull(builder.Contents[1]);
       for (int i = 2; i < 5; ++i) {
@@ -577,7 +568,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void EnumerateMatch1ContentsCategories() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       max: 1,
@@ -597,16 +588,16 @@ public class SlotCondition {
                                                                "gourmand");
     ItemStack[] contents = new ItemStack[5];
     Real.ContentBuilder builder = new(contents);
-    List<CollectibleObject> expected =
-        new() { LoadAssets.GetItem("game", "fruit-pineapple"),
-                LoadAssets.GetItem("game", "fruit-cranberry") };
+    List<CollectibleObject> expected = [
+      LoadAssets.GetItem("game", "fruit-pineapple"),
+      LoadAssets.GetItem("game", "fruit-cranberry")
+    ];
     int enumerated = 0;
-    foreach (var _ in cond.EnumerateMatchContents(Resolver.Resolver,
-                                                  Resolver.CatDict, builder,
-                                                  new ValueTuple[] { new() })) {
-      Assert.AreEqual(5, builder.Contents.Count);
+    foreach (var _ in cond.EnumerateMatchContents(
+                 Resolver.Resolver, Resolver.CatDict, builder, [new()])) {
+      Assert.HasCount(5, builder.Contents);
 
-      CollectionAssert.Contains(expected, builder.Contents[0].Collectible);
+      Assert.Contains(builder.Contents[0].Collectible, expected);
       for (int i = 1; i < 5; ++i) {
         Assert.IsNull(builder.Contents[i]);
       }
@@ -617,7 +608,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void EnumerateMatchAny() {
-    string json = @"
+    const string json = @"
     {
       min: 3,
       max: 3,
@@ -636,15 +627,15 @@ public class SlotCondition {
     Real.SlotCondition cond =
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
-    List<CollectibleObject> expected =
-        new() { LoadAssets.GetItem("game", "fruit-pineapple"),
-                LoadAssets.GetItem("game", "fruit-cranberry") };
+    Real.ContentBuilder builder = new([]);
+    List<CollectibleObject> expected = [
+      LoadAssets.GetItem("game", "fruit-pineapple"),
+      LoadAssets.GetItem("game", "fruit-cranberry")
+    ];
     int enumerated = 0;
-    HashSet<int> found = new();
-    foreach (var _ in cond.EnumerateMatchContents(Resolver.Resolver,
-                                                  Resolver.CatDict, builder,
-                                                  new ValueTuple[] { new() })) {
+    HashSet<int> found = [];
+    foreach (var _ in cond.EnumerateMatchContents(
+                 Resolver.Resolver, Resolver.CatDict, builder, [new()])) {
       int id = 0;
       for (int i = 0; i < 3; ++i) {
         id = expected.IndexOf(builder.Contents[i].Collectible) + id * 2;
@@ -657,7 +648,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void EnumerateMatchSortedWithRepeats() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       max: 3,
@@ -676,22 +667,22 @@ public class SlotCondition {
     Real.SlotCondition cond =
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
+    Real.ContentBuilder builder = new([]);
     List<CollectibleObject> allowed =
-        cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
-            .Select(i => i.Collectible)
-            .ToList();
-    CollectionAssert.AreEquivalent(
-        new CollectibleObject[] { LoadAssets.GetItem("game", "fruit-pineapple"),
-                                  LoadAssets.GetItem("game",
-                                                     "fruit-cranberry") },
-        allowed);
+        [..cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
+             .Select(i => i.Collectible)];
+    Assert.AreSequenceEqual(
+        [
+          LoadAssets.GetItem("game", "fruit-pineapple"),
+          LoadAssets.GetItem("game", "fruit-cranberry")
+        ],
+        allowed,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
     allowed.Add(null);
     int enumerated = 0;
-    HashSet<int> found = new();
-    foreach (var _ in cond.EnumerateMatchContents(Resolver.Resolver,
-                                                  Resolver.CatDict, builder,
-                                                  new ValueTuple[] { new() })) {
+    HashSet<int> found = [];
+    foreach (var _ in cond.EnumerateMatchContents(
+                 Resolver.Resolver, Resolver.CatDict, builder, [new()])) {
       int id = 0;
       int last = -1;
       for (int i = 0; i < 3; ++i) {
@@ -700,7 +691,7 @@ public class SlotCondition {
           c = builder.Contents[i]?.Collectible;
         }
         int index = allowed.ToList().IndexOf(c);
-        Assert.IsTrue(index >= last);
+        Assert.IsGreaterThanOrEqualTo(last, index);
         last = index;
         id = index + id * 3;
       }
@@ -712,7 +703,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void EnumerateMatchSorted() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       max: 3,
@@ -731,22 +722,22 @@ public class SlotCondition {
     Real.SlotCondition cond =
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
+    Real.ContentBuilder builder = new([]);
     List<CollectibleObject> allowed =
-        cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
-            .Select(i => i.Collectible)
-            .ToList();
-    CollectionAssert.AreEquivalent(
-        new CollectibleObject[] { LoadAssets.GetItem("game", "fruit-pineapple"),
-                                  LoadAssets.GetItem("game",
-                                                     "fruit-cranberry") },
-        allowed);
+        [..cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
+             .Select(i => i.Collectible)];
+    Assert.AreSequenceEqual(
+        [
+          LoadAssets.GetItem("game", "fruit-pineapple"),
+          LoadAssets.GetItem("game", "fruit-cranberry")
+        ],
+        allowed,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
     allowed.Add(null);
     int enumerated = 0;
-    HashSet<int> found = new();
-    foreach (var _ in cond.EnumerateMatchContents(Resolver.Resolver,
-                                                  Resolver.CatDict, builder,
-                                                  new ValueTuple[] { new() })) {
+    HashSet<int> found = [];
+    foreach (var _ in cond.EnumerateMatchContents(
+                 Resolver.Resolver, Resolver.CatDict, builder, [new()])) {
       int id = 0;
       int last = -1;
       for (int i = 0; i < 3; ++i) {
@@ -767,7 +758,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void EnumerateMatchRepeated() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       max: 3,
@@ -786,22 +777,22 @@ public class SlotCondition {
     Real.SlotCondition cond =
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
+    Real.ContentBuilder builder = new([]);
     List<CollectibleObject> allowed =
-        cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
-            .Select(i => i.Collectible)
-            .ToList();
-    CollectionAssert.AreEquivalent(
-        new CollectibleObject[] { LoadAssets.GetItem("game", "fruit-pineapple"),
-                                  LoadAssets.GetItem("game",
-                                                     "fruit-cranberry") },
-        allowed);
+        [..cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
+             .Select(i => i.Collectible)];
+    Assert.AreSequenceEqual(
+        [
+          LoadAssets.GetItem("game", "fruit-pineapple"),
+          LoadAssets.GetItem("game", "fruit-cranberry")
+        ],
+        allowed,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
     allowed.Add(null);
     int enumerated = 0;
-    HashSet<int> found = new();
-    foreach (var _ in cond.EnumerateMatchContents(Resolver.Resolver,
-                                                  Resolver.CatDict, builder,
-                                                  new ValueTuple[] { new() })) {
+    HashSet<int> found = [];
+    foreach (var _ in cond.EnumerateMatchContents(
+                 Resolver.Resolver, Resolver.CatDict, builder, [new()])) {
       int id = 0;
       int last = -1;
       for (int i = 0; i < 3; ++i) {
@@ -822,7 +813,7 @@ public class SlotCondition {
 
   [TestMethod]
   public void EnumerateMatchDistinct() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       max: 4,
@@ -840,25 +831,24 @@ public class SlotCondition {
     Real.SlotCondition cond =
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
+    Real.ContentBuilder builder = new([]);
     List<CollectibleObject> allowed =
-        cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
-            .Select(i => i.Collectible)
-            .ToList();
-    CollectionAssert.AreEquivalent(
-        new CollectibleObject[] {
+        [..cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
+             .Select(i => i.Collectible)];
+    Assert.AreSequenceEqual(
+        [
           LoadAssets.GetItem("game", "fruit-pineapple"),
           LoadAssets.GetItem("game", "fruit-cranberry"),
           LoadAssets.GetItem("game", "firestarter"),
           LoadAssets.GetItem("game", "tongs"),
-        },
-        allowed);
+        ],
+        allowed,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
     int enumerated = 0;
-    HashSet<int> found = new();
-    foreach (var _ in cond.EnumerateMatchContents(Resolver.Resolver,
-                                                  Resolver.CatDict, builder,
-                                                  new ValueTuple[] { new() })) {
-      HashSet<int> foundCollectibles = new();
+    HashSet<int> found = [];
+    foreach (var _ in cond.EnumerateMatchContents(
+                 Resolver.Resolver, Resolver.CatDict, builder, [new()])) {
+      HashSet<int> foundCollectibles = [];
       int id = 0;
       for (int i = 0; i < 4; ++i) {
         CollectibleObject c = null;
@@ -876,16 +866,16 @@ public class SlotCondition {
         id = index + id * (allowed.Count + 1);
       }
       Assert.IsTrue(found.Add(id));
-      Assert.IsTrue(foundCollectibles.Count <= 4);
+      Assert.IsLessThanOrEqualTo(4, foundCollectibles.Count);
       ++enumerated;
     }
-    Assert.IsTrue(enumerated > float.Pow(allowed.Count, 3));
-    Assert.IsTrue(enumerated < float.Pow(allowed.Count + 1, 4) - 4);
+    Assert.IsGreaterThan(float.Pow(allowed.Count, 3), enumerated);
+    Assert.IsLessThan(float.Pow(allowed.Count + 1, 4) - 4, enumerated);
   }
 
   [TestMethod]
   public void EnumerateMatchMultiplyExisting() {
-    string json = @"
+    const string json = @"
     {
       min: 1,
       max: 1,
@@ -903,12 +893,12 @@ public class SlotCondition {
     Real.SlotCondition cond =
         JsonObject.FromJson(json).AsObject<Real.SlotCondition>(null,
                                                                "gourmand");
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
+    Real.ContentBuilder builder = new([]);
 
-    List<CollectibleObject> initialObjects = new() {
+    List<CollectibleObject> initialObjects = [
       LoadAssets.GetItem("game", "firestarter"),
       LoadAssets.GetItem("game", "tongs"),
-    };
+    ];
 
     IEnumerable<ValueTuple> GetInitial() {
       foreach (CollectibleObject c in initialObjects) {
@@ -916,20 +906,21 @@ public class SlotCondition {
         yield return new();
         builder.PopValue();
       }
-    };
+    }
 
     List<CollectibleObject> allowed =
-        cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
-            .Select(i => i.Collectible)
-            .ToList();
-    CollectionAssert.AreEquivalent(
-        new CollectibleObject[] { LoadAssets.GetItem("game", "fruit-pineapple"),
-                                  LoadAssets.GetItem("game",
-                                                     "fruit-cranberry") },
-        allowed);
+        [..cond.EnumerateAllowedStacks(Resolver.Resolver, Resolver.CatDict)
+             .Select(i => i.Collectible)];
+    Assert.AreSequenceEqual(
+        [
+          LoadAssets.GetItem("game", "fruit-pineapple"),
+          LoadAssets.GetItem("game", "fruit-cranberry")
+        ],
+        allowed,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
     int enumerated = 0;
-    HashSet<int> found = new();
+    HashSet<int> found = [];
     foreach (var _ in cond.EnumerateMatchContents(
                  Resolver.Resolver, Resolver.CatDict, builder, GetInitial())) {
       int id = 0;

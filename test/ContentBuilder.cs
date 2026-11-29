@@ -8,12 +8,12 @@ using Real = Gourmand;
 public class ContentBuilder {
   [TestMethod]
   public void PushValueEmpty() {
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
+    Real.ContentBuilder builder = new([]);
     ItemStack pineapple = new(LoadAssets.GetItem("game", "fruit-pineapple"));
     Assert.AreEqual(-1, builder.HighestUsed);
     Assert.IsTrue(builder.PushValue(pineapple, 0, 5));
     Assert.AreEqual(0, builder.HighestUsed);
-    Assert.AreEqual(1, builder.Contents.Count);
+    Assert.HasCount(1, builder.Contents);
     Assert.AreEqual(pineapple, builder.Contents[0]);
   }
 
@@ -21,11 +21,11 @@ public class ContentBuilder {
   public void PushValueSkipFull() {
     ItemStack pineapple = new(LoadAssets.GetItem("game", "fruit-pineapple"));
     ItemStack cranberry = new(LoadAssets.GetItem("game", "fruit-cranberry"));
-    ItemStack[] initial = new[] { pineapple, null, pineapple };
+    ItemStack[] initial = [pineapple, null, pineapple];
     Real.ContentBuilder builder = new(initial);
     Assert.AreEqual(2, builder.HighestUsed);
     Assert.IsTrue(builder.PushValue(cranberry, 0, 5));
-    Assert.AreEqual(3, builder.Contents.Count);
+    Assert.HasCount(3, builder.Contents);
     Assert.AreEqual(cranberry, builder.Contents[1]);
     Assert.AreEqual(2, builder.HighestUsed);
 
@@ -34,7 +34,7 @@ public class ContentBuilder {
 
   [TestMethod]
   public void PushPopPush() {
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
+    Real.ContentBuilder builder = new([]);
     ItemStack pineapple = new(LoadAssets.GetItem("game", "fruit-pineapple"));
     Assert.IsTrue(builder.PushValue(pineapple, 0, 5));
     Assert.AreEqual(0, builder.HighestUsed);
@@ -42,11 +42,11 @@ public class ContentBuilder {
     Assert.AreEqual(-1, builder.HighestUsed);
     // The count is still 1 after removing the last item, because removed slots
     // are replaced with null.
-    Assert.AreEqual(1, builder.Contents.Count);
+    Assert.HasCount(1, builder.Contents);
     Assert.IsNull(builder.Contents[0]);
 
     Assert.IsTrue(builder.PushValue(pineapple, 0, 5));
-    Assert.AreEqual(1, builder.Contents.Count);
+    Assert.HasCount(1, builder.Contents);
     Assert.AreEqual(pineapple, builder.Contents[0]);
     Assert.AreEqual(0, builder.HighestUsed);
   }
@@ -55,7 +55,7 @@ public class ContentBuilder {
   public void PushPopPushStartNonEmpty() {
     ItemStack pineapple = new(LoadAssets.GetItem("game", "fruit-pineapple"));
     ItemStack cranberry = new(LoadAssets.GetItem("game", "fruit-cranberry"));
-    ItemStack[] initial = new[] { pineapple, null, pineapple };
+    ItemStack[] initial = [pineapple, null, pineapple];
     Real.ContentBuilder builder = new(initial);
 
     Assert.IsTrue(builder.PushValue(cranberry, 0, 5));
@@ -71,7 +71,7 @@ public class ContentBuilder {
   [TestMethod]
   public void SetMinSlots() {
     ItemStack pineapple = new(LoadAssets.GetItem("game", "fruit-pineapple"));
-    Real.ContentBuilder builder = new(Array.Empty<ItemStack>());
+    Real.ContentBuilder builder = new([]);
     Block bowl = LoadAssets.GetBlock("game", "bowl-blue-meal");
     Assert.IsNotNull(bowl);
     builder.Set(LoadAssets.Server, new ItemStack(bowl), 3);

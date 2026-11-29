@@ -11,7 +11,7 @@ public class FoodAchievements {
   private static readonly Real.FoodAchievements LoadedAchievements;
 
   static FoodAchievements() {
-    string collectibleJson = @"
+    const string collectibleJson = @"
     [
       {
         code : {
@@ -61,7 +61,7 @@ public class FoodAchievements {
         },
       },
     ]";
-    string stackJson = @"
+    const string stackJson = @"
     [
     ]";
     List<Real.Collectibles.MatchRule> collectibleRules =
@@ -72,7 +72,7 @@ public class FoodAchievements {
 
     CatDict = new(LoadAssets.Server.World, LoadAssets.Server.Api.Logger,
                   collectibleRules, stackRules);
-    string achievementsJson = @"
+    const string achievementsJson = @"
     {
       achievements: {
         ""achievement-fruit"": {
@@ -188,14 +188,14 @@ public class FoodAchievements {
     Assert.AreNotEqual(0, LoadedAchievements.AddAchievements(
                               LoadAssets.Server.World, CatDict, achieved,
                               new ItemStack(fishRaw)));
-    points += 1;
+    points++;
     Assert.AreEqual(
         points, LoadedAchievements.GetPointsForAchievements(null, achieved));
 
     Assert.AreNotEqual(0, LoadedAchievements.AddAchievements(
                               LoadAssets.Server.World, CatDict, achieved,
                               new ItemStack(fishCooked)));
-    points += 1;
+    points++;
     Assert.AreEqual(
         points, LoadedAchievements.GetPointsForAchievements(null, achieved));
   }
@@ -233,10 +233,11 @@ public class FoodAchievements {
     Assert.AreEqual(secondFruitGained, lostPoints);
 
     TreeAttribute lost = (TreeAttribute)moddata.GetTreeAttribute("lost");
-    string fruitAchievement = "gourmand:achievement-fruit";
+    const string fruitAchievement = "gourmand:achievement-fruit";
     // The lost tree is first indexed by the achievement name.
-    CollectionAssert.AreEquivalent(new List<string>() { fruitAchievement },
-                                   lost.Keys);
+    Assert.AreSequenceEqual(
+        new List<string>() { fruitAchievement }, lost.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
     TreeAttribute lostFruits =
         (TreeAttribute)lost.GetTreeAttribute(fruitAchievement);
 
@@ -244,8 +245,9 @@ public class FoodAchievements {
     // value. The achievement-fruit matcher gets its value from the edible-code
     // matcher. The edible-code matcher outputs both the item code and a fixed
     // "item" value.
-    CollectionAssert.AreEquivalent(
-        new List<string>() { $"item,{pineapple.Code}" }, lostFruits.Keys);
+    Assert.AreSequenceEqual(
+        new List<string>() { $"item,{pineapple.Code}" }, lostFruits.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
     ItemStack stack = ((ItemstackAttribute)lostFruits.First().Value).value;
     stack.ResolveBlockOrItem(LoadAssets.Server.World);
@@ -266,15 +268,17 @@ public class FoodAchievements {
                                           moddata, new ItemStack(pineapple));
 
     TreeAttribute lost = (TreeAttribute)moddata.GetTreeAttribute("lost");
-    string fruitAchievement = "gourmand:achievement-fruit";
+    const string fruitAchievement = "gourmand:achievement-fruit";
     // The lost tree is first indexed by the achievement name.
-    CollectionAssert.AreEquivalent(new List<string>() { fruitAchievement },
-                                   lost.Keys);
+    Assert.AreSequenceEqual(
+        new List<string>() { fruitAchievement }, lost.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
     TreeAttribute lostFruits =
         (TreeAttribute)lost.GetTreeAttribute(fruitAchievement);
 
-    CollectionAssert.AreEquivalent(
-        new List<string>() { $"item,{pineapple.Code}" }, lostFruits.Keys);
+    Assert.AreSequenceEqual(
+        new List<string>() { $"item,{pineapple.Code}" }, lostFruits.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
     ItemStack firestarterStack = new(firestarter);
     lostFruits.SetItemstack("gourmand:badcategoryvalue", firestarterStack);
@@ -282,7 +286,8 @@ public class FoodAchievements {
     int removed = LoadedAchievements.ClearUnknownLost(LoadAssets.Server.World,
                                                       CatDict, moddata);
     Assert.AreEqual(1, removed);
-    CollectionAssert.AreEquivalent(
-        new List<string>() { $"item,{pineapple.Code}" }, lostFruits.Keys);
+    Assert.AreSequenceEqual(
+        new List<string>() { $"item,{pineapple.Code}" }, lostFruits.Keys,
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 }

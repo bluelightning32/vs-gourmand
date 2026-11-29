@@ -12,7 +12,7 @@ public class CategoryDict {
   private static readonly Real.CategoryDict CatDict;
 
   static CategoryDict() {
-    string collectibleJson = @"
+    const string collectibleJson = @"
     [
       {
         code : {
@@ -57,7 +57,7 @@ public class CategoryDict {
         }
       }
     ]";
-    string stackJson = @"
+    const string stackJson = @"
     [
       {
         dependsOn: [ { modId:""survival"" } ],
@@ -189,29 +189,26 @@ public class CategoryDict {
                                       new ItemStack(tongs)));
 
     // Test a stack MatchRule
-    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                    });
+    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal, [
+      new(fishRaw),
+      new(fishRaw),
+    ]);
     Assert.IsTrue(CatDict.InCategory(LoadAssets.Server.World, edible, meal));
 
     // Test a stack MatchRule
-    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                      new(pineapple),
-                                    });
+    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal, [
+      new(fishRaw),
+      new(fishRaw),
+      new(pineapple),
+    ]);
     Assert.IsTrue(CatDict.InCategory(LoadAssets.Server.World, edible, meal));
 
     // Test a delete stack MatchRule
-    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                      new(cranberry),
-                                    });
+    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal, [
+      new(fishRaw),
+      new(fishRaw),
+      new(cranberry),
+    ]);
     Assert.IsFalse(CatDict.InCategory(LoadAssets.Server.World, edible, meal));
   }
 
@@ -229,7 +226,7 @@ public class CategoryDict {
 
     // Test a collectible MatchRule
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute("Fruit") },
+        [new StringAttribute("Fruit")],
         catDict
             .GetValue(LoadAssets.Server.World, edible, new ItemStack(pineapple))
             .Value));
@@ -238,31 +235,28 @@ public class CategoryDict {
                                    new ItemStack(tongs)));
 
     // Test a stack MatchRule
-    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                    });
+    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal, [
+      new(fishRaw),
+      new(fishRaw),
+    ]);
     Real.CategoryValue value =
         catDict.GetValue(LoadAssets.Server.World, edible, meal);
     Assert.IsNotNull(value);
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute("game:bowl-blue-meal") },
-        value.Value));
+        [new StringAttribute("game:bowl-blue-meal")], value.Value));
 
     // Test an imported stack rule
     value = catDict.GetValue(LoadAssets.Server.World, importedRecipeCat, meal);
     Assert.IsNotNull(value);
     Assert.IsTrue(Real.CategoryValue.ValuesEqual(
-        new IAttribute[] { new StringAttribute("meatystew") }, value.Value));
+        [new StringAttribute("meatystew")], value.Value));
 
     // Test a delete stack MatchRule
-    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal,
-                                    new ItemStack[] {
-                                      new(fishRaw),
-                                      new(fishRaw),
-                                      new(cranberry),
-                                    });
+    Real.ContentBuilder.SetContents(LoadAssets.Server.World, meal, [
+      new(fishRaw),
+      new(fishRaw),
+      new(cranberry),
+    ]);
     Assert.IsNull(
         catDict.GetValue(LoadAssets.Server.World, edible, meal).Value);
   }
@@ -274,7 +268,7 @@ public class CategoryDict {
   public void EnumerateMatches() {
     AssetLocation edible = new("gourmand", "edible");
     List<ItemStack> matches =
-        CatDict.EnumerateMatches(LoadAssets.Server.World, edible).ToList();
+        [..CatDict.EnumerateMatches(LoadAssets.Server.World, edible)];
     Block bowl = LoadAssets.GetBlock("game", "bowl-blue-meal");
     Item pineapple = LoadAssets.GetItem("game", "fruit-pineapple");
     Assert.IsNotNull(pineapple);
@@ -283,50 +277,46 @@ public class CategoryDict {
     Assert.IsTrue(matches.Select(s => s.Collectible)
                       .All(c => c.Code.Path.StartsWith("bowl-") ||
                                 c.NutritionProps != null));
-    CollectionAssert.Contains(matches.Select(s => s.Collectible).ToList(),
-                              pineapple);
+    Assert.Contains(pineapple, matches.ConvertAll(s => s.Collectible));
 
     List<List<CollectibleObject>> matchContents =
-        matches
-            .Select(
-                s => Real.ContentBuilder.GetContents(LoadAssets.Server.World, s)
-                         .Select(s => s.Collectible)
-                         .ToList())
-            .Where(c => c.Count > 0)
-            .ToList();
-    Assert.IsTrue(matchContents.Any(c => c.Contains(pineapple)));
-    Assert.IsFalse(matchContents.Any(c => c.Contains(cranberry)));
+        [..matches
+             .Select(s => Real.ContentBuilder
+                              .GetContents(LoadAssets.Server.World, s)
+                              .Select(s => s.Collectible)
+                              .ToList())
+             .Where(c => c.Count > 0)];
+    Assert.Contains(c => c.Contains(pineapple), matchContents);
+    Assert.DoesNotContain(c => c.Contains(cranberry), matchContents);
   }
 
   [TestMethod]
   public void EnumerateMatchesImportedRecipe() {
     AssetLocation importedRecipeCat = new("gourmand", "importedrecipe");
-    List<ItemStack> matches =
-        CatDict.EnumerateMatches(LoadAssets.Server.World, importedRecipeCat)
-            .ToList();
-    Assert.IsTrue(matches.Count > 2);
+    List<ItemStack> matches = [..CatDict.EnumerateMatches(
+        LoadAssets.Server.World, importedRecipeCat)];
+    Assert.IsGreaterThan(2, matches.Count);
     Assert.IsTrue(matches.All(s => s.Collectible.Code.PathStartsWith("bowl-")));
-    CollectionAssert.AreEquivalent(
-        new string[] { "meatystew" },
+    Assert.AreSequenceEqual(
+        ["meatystew"],
         matches.Select(s => s.Attributes["recipeCode"].GetValue())
             .ToHashSet()
-            .ToList());
+            .ToList(),
+        Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
   }
 
   [TestMethod]
   public void Serialize() {
 
-    using (MemoryStream ms = new()) {
-      using (BinaryWriter writer = new(ms, Encoding.UTF8, true)) {
-        CatDict.ToBytes(writer);
-      }
-      ms.Position = 0;
-      using (BinaryReader reader = new(ms)) {
-        Real.CategoryDict restored = new();
-        restored.FromBytes(reader, LoadAssets.Server.World);
-        TestGetValue(restored);
-      }
+    using MemoryStream ms = new();
+    using (BinaryWriter writer = new(ms, Encoding.UTF8, true)) {
+      CatDict.ToBytes(writer);
     }
+    ms.Position = 0;
+    using BinaryReader reader = new(ms);
+    Real.CategoryDict restored = new();
+    restored.FromBytes(reader, LoadAssets.Server.World);
+    TestGetValue(restored);
   }
 
   [TestMethod]

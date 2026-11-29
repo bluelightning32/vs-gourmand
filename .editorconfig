@@ -25,6 +25,11 @@ end_of_line = lf
 insert_final_newline = true
 
 #### .NET Coding Conventions ####
+dotnet_diagnostic.IDE0350.severity = silent
+dotnet_diagnostic.IDE0046.severity = silent
+dotnet_diagnostic.MSTEST0058.severity = none
+dotnet_diagnostic.RCS1123.severity = silent
+dotnet_diagnostic.IDE0045.severity = silent
 [*.{cs,vb}]
 
 # Organize usings
