@@ -9,19 +9,15 @@ using Vintagestory.API.Datastructures;
 
 namespace Gourmand.Collectibles;
 
-public class CategoryCondition : ICondition {
+public class CategoryCondition(AssetLocation input, AssetLocation[] outputs)
+    : ICondition {
   [JsonProperty(Required = Required.Always)]
-  readonly public AssetLocation Input;
+  readonly public AssetLocation Input = input;
   [JsonProperty]
-  public readonly AssetLocation[] Outputs;
+  public readonly AssetLocation[] Outputs = outputs ?? [];
 
   [JsonIgnore]
   public IEnumerable<AssetLocation> Categories => Outputs;
-
-  public CategoryCondition(AssetLocation input, AssetLocation[] outputs) {
-    Input = input;
-    Outputs = outputs ?? Array.Empty<AssetLocation>();
-  }
 
   public IEnumerable<KeyValuePair<AssetLocation, IAttribute[]>>
   GetCategories(IWorldAccessor resolver, IReadonlyCategoryDict catdict,
@@ -29,14 +25,14 @@ public class CategoryCondition : ICondition {
     CategoryValue value = catdict.GetValue(Input, match);
     foreach (AssetLocation category in Outputs) {
       yield return new KeyValuePair<AssetLocation, IAttribute[]>(
-          category, value.Value.ToArray());
+          category, [..value.Value]);
     }
   }
 
   public void EnumerateMatches(MatchResolver resolver,
                                ref List<CollectibleObject> matches) {
     if (matches == null) {
-      matches = resolver.CatDict.EnumerateMatches(Input).ToList();
+      matches = [..resolver.CatDict.EnumerateMatches(Input)];
     } else {
       matches.RemoveAll((c) => !IsMatch(resolver.CatDict, c));
     }

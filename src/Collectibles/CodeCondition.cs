@@ -11,26 +11,21 @@ using Vintagestory.API.Util;
 
 namespace Gourmand.Collectibles;
 
-public class CodeCondition : ICondition {
+public class CodeCondition(AssetLocation match, EnumItemClass type,
+                           AssetLocation[] outputs)
+    : ICondition {
   [JsonProperty(Required = Required.Always)]
-  readonly public AssetLocation Match;
+  readonly public AssetLocation Match = match;
 
   [JsonProperty(Required = Required.Always)]
-  readonly public EnumItemClass Type;
+  readonly public EnumItemClass Type = type;
 
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(0)]
   readonly public int TrimStartParts;
 
   [JsonProperty]
-  public readonly AssetLocation[] Outputs;
-
-  public CodeCondition(AssetLocation match, EnumItemClass type,
-                       AssetLocation[] outputs) {
-    Match = match;
-    Type = type;
-    Outputs = outputs ?? Array.Empty<AssetLocation>();
-  }
+  public readonly AssetLocation[] Outputs = outputs ?? [];
 
   [JsonIgnore]
   public IEnumerable<AssetLocation> Categories => Outputs;
@@ -38,7 +33,7 @@ public class CodeCondition : ICondition {
   public void EnumerateMatches(MatchResolver resolver,
                                ref List<CollectibleObject> matches) {
     if (matches == null) {
-      matches = resolver.GetMatchingCollectibles(Match, Type).ToList();
+      matches = [..resolver.GetMatchingCollectibles(Match, Type)];
       return;
     }
     matches.RemoveAll((c) => !IsMatch(c));

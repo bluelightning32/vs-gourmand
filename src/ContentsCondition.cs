@@ -9,14 +9,10 @@ using Vintagestory.API.Datastructures;
 
 namespace Gourmand;
 
-public class ContentsCondition : ICondition {
-  public readonly SlotCondition[] Slots;
-  public readonly int MinSlots;
-
-  public ContentsCondition(SlotCondition[] slots, int minSlots) {
-    Slots = slots ?? Array.Empty<SlotCondition>();
-    MinSlots = minSlots;
-  }
+public class ContentsCondition(SlotCondition[] slots, int minSlots)
+    : ICondition {
+  public readonly SlotCondition[] Slots = slots ?? [];
+  public readonly int MinSlots = minSlots;
 
   public IEnumerable<AssetLocation> Categories =>
       Slots.SelectMany(s => s.OutputCategories);
@@ -35,7 +31,7 @@ public class ContentsCondition : ICondition {
   private IEnumerable<ValueTuple>
   GetInputEnumerable(IWorldAccessor resolver, ContentBuilder builder,
                      IEnumerable<ItemStack> matches) {
-    matches ??= Array.Empty<ItemStack>();
+    matches ??= [];
     foreach (ItemStack s in matches) {
       builder.Set(resolver, s, MinSlots);
       yield return new();

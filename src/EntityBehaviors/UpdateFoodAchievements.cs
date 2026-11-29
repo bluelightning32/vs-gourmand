@@ -10,11 +10,10 @@ using Vintagestory.GameContent;
 
 namespace Gourmand.EntityBehaviors;
 
-public class UpdateFoodAchievements : EntityBehavior {
+public class UpdateFoodAchievements(Entity entity) : EntityBehavior
+(entity) {
   private ItemStack _eating = null;
   private EntityBehaviorHealth _healthBehavior = null;
-
-  public UpdateFoodAchievements(Entity entity) : base(entity) {}
 
   public override string PropertyName() { return "updateachievements"; }
 

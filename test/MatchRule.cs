@@ -490,8 +490,7 @@ public class MatchRule {
     Dictionary<string, List<CookingRecipe>> cooking =
         CookingIngredientCondition.GetRecipeDict(
             LoadAssets.Server.Api.ModLoader,
-            LoadAssets.Server.Api as ICoreServerAPI,
-            LoadAssets.Server.Api.Logger);
+            LoadAssets.Server.Api as ICoreServerAPI);
     List<string> implicits =
         rule.ResolveImports(cooking, LoadAssets.Server.Api.Logger);
 
@@ -513,8 +512,7 @@ public class MatchRule {
     Dictionary<string, List<CookingRecipe>> cooking =
         CookingIngredientCondition.GetRecipeDict(
             LoadAssets.Server.Api.ModLoader,
-            LoadAssets.Server.Api as ICoreServerAPI,
-            LoadAssets.Server.Api.Logger);
+            LoadAssets.Server.Api as ICoreServerAPI);
     List<string> implicits =
         rule.ResolveImports(cooking, LoadAssets.Server.Api.Logger);
     Assert.IsEmpty(implicits);

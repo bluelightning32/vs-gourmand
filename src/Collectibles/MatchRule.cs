@@ -53,28 +53,28 @@ public class MatchRuleJson {
                        CodeCondition code, CookingIngredientCondition cooking,
                        NutritionPropsCondition nutritionProp,
                        AttributeCondition[] attributes, bool ignoreNoMatches) {
-    DependsOn = dependsOn ?? Array.Empty<ModDependency>();
+    DependsOn = dependsOn ?? [];
     Priority = priority;
     RawOutputs = rawOutputs ?? new Dictionary<string, JToken[]>();
-    Deletes = deletes ?? Array.Empty<AssetLocation>();
-    Categories = categories ?? Array.Empty<CategoryCondition>();
+    Deletes = deletes ?? [];
+    Categories = categories ?? [];
     Code = code;
     Cooking = cooking;
     NutritionProps = nutritionProp;
-    Attributes = attributes ?? Array.Empty<AttributeCondition>();
+    Attributes = attributes ?? [];
     IgnoreNoMatches = ignoreNoMatches;
   }
 
   public MatchRuleJson(CookingIngredientCondition cooking) {
-    DependsOn = Array.Empty<ModDependency>();
+    DependsOn = [];
     Priority = 1;
     RawOutputs = new Dictionary<string, JToken[]>();
-    Deletes = Array.Empty<AssetLocation>();
-    Categories = Array.Empty<CategoryCondition>();
+    Deletes = [];
+    Categories = [];
     Code = null;
     Cooking = cooking;
     NutritionProps = null;
-    Attributes = Array.Empty<AttributeCondition>();
+    Attributes = [];
     IgnoreNoMatches = true;
   }
 
@@ -148,27 +148,24 @@ public class MatchRule : MatchRuleJson {
   /// Construct a CollectibleMatchRule. To create this from json, call
   /// CollectibleMatchRuleConverter.AddConverter first.
   /// </summary>
-  /// <param name="itemClass">whether this rule matches blocks or items</param>
   /// <param name="domain">the default domain for assets</param>
   /// <param name="json">the unresolved json data</param>
   public MatchRule(string domain, MatchRuleJson json) : base(json) {
     Dictionary<AssetLocation, IAttribute[]> outputs = new(RawOutputs.Count);
     foreach (KeyValuePair<string, JToken[]> p in RawOutputs) {
-      outputs.Add(
-          AssetLocation.Create(p.Key, domain),
-          p.Value.Select((a) => new JsonObject(a).ToAttribute()).ToArray());
+      outputs.Add(AssetLocation.Create(p.Key, domain),
+                  [..p.Value.Select((a) => new JsonObject(a).ToAttribute())]);
     }
     Outputs = outputs;
     List<ICondition> conditions =
-        new(Categories) { Code, Cooking, NutritionProps };
-    conditions.AddRange(Attributes);
+        [..Categories, Code, Cooking, NutritionProps, ..Attributes];
     conditions.RemoveAll(c => c == null);
     Conditions = conditions;
   }
 
   public MatchRule(CookingIngredientCondition cooking) : base(cooking) {
     Outputs = new Dictionary<AssetLocation, IAttribute[]>();
-    Conditions = new List<ICondition>() { Cooking };
+    Conditions = [Cooking];
   }
 
   /// <summary>
@@ -176,15 +173,16 @@ public class MatchRule : MatchRuleJson {
   /// </summary>
   public HashSet<AssetLocation> OutputCategories {
     get {
-      List<IEnumerable<AssetLocation>> categoryLists =
-          new() { Outputs.Select((p) => p.Key), Deletes,
-                  Conditions.SelectMany((c) => c.Categories) };
-      return categoryLists.SelectMany(a => a).ToHashSet();
+      List<IEnumerable<AssetLocation>> categoryLists = [
+        Outputs.Select((p) => p.Key), Deletes,
+        Conditions.SelectMany((c) => c.Categories)
+      ];
+      return [..categoryLists.SelectMany(a => a)];
     }
   }
 
   public HashSet<AssetLocation> Dependencies {
-    get { return new(Categories.Select(c => c.Input)); }
+    get { return [..Categories.Select(c => c.Input)]; }
   }
 
   public List<CollectibleObject> EnumerateMatches(MatchResolver resolver) {
@@ -196,7 +194,7 @@ public class MatchRule : MatchRuleJson {
       Debug.Assert(Conditions.Count == 0);
       // There were no conditions. The user purposely added this empty rule to
       // create an empty category.
-      return new();
+      return [];
     }
     if (matches.Count == 0 && !IgnoreNoMatches) {
       Console.WriteLine(
@@ -234,7 +232,7 @@ public class MatchRule : MatchRuleJson {
     foreach (AssetLocation c in Deletes) {
       if (emitted.Contains(c)) {
         throw new FormatException(
-            $"{c.ToString()} is listed to delete but already present in the same rule.");
+            $"{c} is listed to delete but already present in the same rule.");
       }
       CategoryValue value = accum.GetValue(c, collectible);
       if (value != null) {
@@ -259,7 +257,7 @@ public class MatchRule : MatchRuleJson {
         if (categoryValue.Priority >= Priority) {
           return;
         }
-        categoryValue.Value = value.ToList();
+        categoryValue.Value = [..value];
         categoryValue.Priority = Priority;
         emitted.Add(key);
       } else {
@@ -268,7 +266,7 @@ public class MatchRule : MatchRuleJson {
         categoryValue.Value.AddRange(value);
       }
     } else {
-      accum.Add(key, collectible, new CategoryValue(Priority, value.ToList()));
+      accum.Add(key, collectible, new CategoryValue(Priority, [..value]));
       emitted.Add(key);
     }
   }

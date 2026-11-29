@@ -15,41 +15,33 @@ using Vintagestory.GameContent;
 
 namespace Gourmand;
 
-public class ContentCategory : CategoryCondition {
+public class ContentCategory(AssetLocation input, AssetLocation[] outputs,
+                             int distinctMin, int distinctMax,
+                             int enumerateDistinctMax,
+                             AssetLocation[] distinctOutputs)
+    : CategoryCondition
+(input, outputs) {
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(0)]
-  public readonly int DistinctMin;
+  public readonly int DistinctMin = distinctMin;
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(int.MaxValue)]
-  public readonly int DistinctMax;
+  public readonly int DistinctMax = distinctMax;
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(int.MaxValue)]
-  public readonly int EnumerateDistinctMax;
+  public readonly int EnumerateDistinctMax =
+      int.Min(enumerateDistinctMax, distinctMax);
   [JsonProperty]
-  public readonly AssetLocation[] DistinctOutputs;
-
-  public ContentCategory(AssetLocation input, AssetLocation[] outputs,
-                         int distinctMin, int distinctMax,
-                         int enumerateDistinctMax,
-                         AssetLocation[] distinctOutputs)
-      : base(input, outputs) {
-    DistinctMin = distinctMin;
-    DistinctMax = distinctMax;
-    DistinctOutputs = distinctOutputs ?? Array.Empty<AssetLocation>();
-    EnumerateDistinctMax = int.Min(enumerateDistinctMax, distinctMax);
-  }
+  public readonly AssetLocation[] DistinctOutputs = distinctOutputs ?? [];
 
   /// <summary>
   /// Get the category value of a stack. The caller must ensure that the stack
   /// is a match.
   /// </summary>
-  /// <param name="resolver"></param>
   /// <param name="catdict"></param>
   /// <param name="stack"></param>
-  /// <param name="distinctValues"></param>
   /// <returns>the category value of the stack</returns>
-  public List<IAttribute> GetValue(IWorldAccessor resolver,
-                                   IReadonlyCategoryDict catdict,
+  public List<IAttribute> GetValue(IReadonlyCategoryDict catdict,
                                    ItemStack stack) {
     return catdict.GetValue(Input, stack.Collectible).Value;
   }
@@ -124,8 +116,8 @@ public class SlotCondition {
     if (SlotBegin < 0) {
       throw new ArgumentException("slotBegin must be non-negative.");
     }
-    Categories = categories ?? Array.Empty<ContentCategory>();
-    CountOutputs = countOutputs ?? Array.Empty<AssetLocation>();
+    Categories = categories ?? [];
+    CountOutputs = countOutputs ?? [];
   }
 
   public SlotCondition(string recipe, CookingRecipeIngredient ingred,
@@ -135,14 +127,13 @@ public class SlotCondition {
     SlotEnd = 4;
     Min = ingred.MinQuantity;
     Max = ingred.MaxQuantity;
-    Categories = new ContentCategory[] { new(
-        Collectibles.CategoryDict.ImplictIngredientCategory(recipe,
-                                                            ingred.Code),
-        null, 0, int.MaxValue, int.MaxValue, null) };
+    Categories = [new(Collectibles.CategoryDict.ImplictIngredientCategory(
+                          recipe, ingred.Code),
+                      null, 0, int.MaxValue, int.MaxValue, null)];
     Categories[0].EnumeratePerDistinct = int.MaxValue;
     EnumArrangement = Arrangement.Repeated;
     EnumerateMax = Min > 0 ? requiredEnumerateMax : 2;
-    CountOutputs = Array.Empty<AssetLocation>();
+    CountOutputs = [];
   }
 
   private bool IsContentMatch(IWorldAccessor resolver,
@@ -199,15 +190,15 @@ public class SlotCondition {
   /// subconditions</returns>
   private List<int> GetMatchingSlots(IWorldAccessor resolver,
                                      IReadonlyCategoryDict catdict,
-                                     IList<ItemStack> contents,
+                                     ItemStack[] contents,
                                      out HashSet<List<IAttribute>>[] distinct) {
     distinct = new HashSet<List<IAttribute>>[Categories.Length];
     ListIAttributeComparer comparer = new();
     for (int distIndex = 0; distIndex < Categories.Length; ++distIndex) {
       distinct[distIndex] = new(comparer);
     }
-    List<int> matches = new();
-    int slotEnd = int.Min(SlotEnd, contents.Count);
+    List<int> matches = [];
+    int slotEnd = int.Min(SlotEnd, contents.Length);
     for (int i = SlotBegin; i < slotEnd; ++i) {
       ItemStack stack = contents[i];
       if (stack == null) {
@@ -216,7 +207,7 @@ public class SlotCondition {
       if (IsContentMatch(resolver, catdict, stack)) {
         for (int distIndex = 0; distIndex < Categories.Length; ++distIndex) {
           distinct[distIndex].Add(
-              Categories[distIndex].GetValue(resolver, catdict, stack));
+              Categories[distIndex].GetValue(catdict, stack));
         }
         matches.Add(i);
         if (matches.Count == Max) {
@@ -259,7 +250,7 @@ public class SlotCondition {
         }
       }
       if (cond.DistinctOutputs.Contains(category)) {
-        List<List<IAttribute>> lists = distinct[i].ToList();
+        List<List<IAttribute>> lists = [..distinct[i]];
         lists.Sort(new ListIAttributeComparer());
         result.AddRange(lists.SelectMany(l => l));
       }
@@ -329,7 +320,7 @@ public class SlotCondition {
       while (contentIndices.Count > 0) {
         if (added == contentIndices.Count) {
           ItemStack removed = builder.PopValue();
-          DecrementDistinct(resolver, catdict, distinct, removed);
+          DecrementDistinct(catdict, distinct, removed);
           --added;
         }
         int index = contentIndices.Peek();
@@ -348,7 +339,7 @@ public class SlotCondition {
           Debug.Assert(added == contentIndices.Count);
           continue;
         }
-        IncrementDistinct(resolver, catdict, distinct, contentMatches[index]);
+        IncrementDistinct(catdict, distinct, contentMatches[index]);
         ++added;
         Debug.Assert(added == contentIndices.Count);
         bool distinctMinOk = IsDistinctMinOk(distinct);
@@ -390,13 +381,12 @@ public class SlotCondition {
     }
   }
 
-  private void IncrementDistinct(IWorldAccessor resolver,
-                                 IReadonlyCategoryDict catdict,
+  private void IncrementDistinct(IReadonlyCategoryDict catdict,
                                  Dictionary<List<IAttribute>, int>[] distinct,
                                  ItemStack added) {
     for (int distIndex = 0; distIndex < Categories.Length; ++distIndex) {
       List<IAttribute> catValue =
-          Categories[distIndex].GetValue(resolver, catdict, added);
+          Categories[distIndex].GetValue(catdict, added);
       if (!distinct[distIndex].TryGetValue(catValue, out int oldCount)) {
         distinct[distIndex].Add(catValue, 1);
       } else {
@@ -406,13 +396,12 @@ public class SlotCondition {
     }
   }
 
-  private void DecrementDistinct(IWorldAccessor resolver,
-                                 IReadonlyCategoryDict catdict,
+  private void DecrementDistinct(IReadonlyCategoryDict catdict,
                                  Dictionary<List<IAttribute>, int>[] distinct,
                                  ItemStack removed) {
     for (int distIndex = 0; distIndex < Categories.Length; ++distIndex) {
       List<IAttribute> catValue =
-          Categories[distIndex].GetValue(resolver, catdict, removed);
+          Categories[distIndex].GetValue(catdict, removed);
       int newCount = --distinct[distIndex][catValue];
       Debug.Assert(newCount >= 0);
       if (newCount == 0) {

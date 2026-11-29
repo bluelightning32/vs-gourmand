@@ -7,15 +7,15 @@ using Vintagestory.API.Datastructures;
 namespace Gourmand.Collectibles;
 
 abstract public class AggregateCondition : ICondition {
-  public AggregateCondition() {}
+  protected AggregateCondition() {}
 
   public abstract IEnumerable<ICondition> Conditions { get; }
 
   public IEnumerable<AssetLocation> Categories {
     get {
-      IEnumerable<AssetLocation> result = Enumerable.Empty<AssetLocation>();
+      IEnumerable<AssetLocation> result = [];
       foreach (ICondition cond in Conditions) {
-        result = Enumerable.Concat(result, cond.Categories);
+        result = result.Concat(cond.Categories);
       }
       return result;
     }
@@ -24,11 +24,9 @@ abstract public class AggregateCondition : ICondition {
   public IEnumerable<KeyValuePair<AssetLocation, IAttribute[]>>
   GetCategories(IWorldAccessor resolver, IReadonlyCategoryDict catdict,
                 CollectibleObject match) {
-    IEnumerable<KeyValuePair<AssetLocation, IAttribute[]>> result =
-        Enumerable.Empty<KeyValuePair<AssetLocation, IAttribute[]>>();
+    IEnumerable<KeyValuePair<AssetLocation, IAttribute[]>> result = [];
     foreach (ICondition cond in Conditions) {
-      result = Enumerable.Concat(result,
-                                 cond.GetCategories(resolver, catdict, match));
+      result = result.Concat(cond.GetCategories(resolver, catdict, match));
     }
     return result;
   }

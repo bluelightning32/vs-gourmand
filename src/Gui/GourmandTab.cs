@@ -14,14 +14,14 @@ using Vintagestory.GameContent;
 
 namespace Gourmand.Gui;
 
-public class CachedGuiElementRichtext : GuiElementRichtext {
+public class CachedGuiElementRichtext(ICoreClientAPI capi,
+                                      RichTextComponentBase[] components,
+                                      ElementBounds bounds)
+    : GuiElementRichtext
+(capi, components, bounds) {
   private bool _keepCache = false;
   public Action OnDispose = null;
   public Action OnRedraw = null;
-  public CachedGuiElementRichtext(ICoreClientAPI capi,
-                                  RichTextComponentBase[] components,
-                                  ElementBounds bounds)
-      : base(capi, components, bounds) {}
 
   public void KeepCache(bool keep) { _keepCache = keep; }
 
@@ -64,7 +64,7 @@ public class GourmandTab {
   private readonly double _itemSize = 40;
   private readonly CairoFont _headerFont = CairoFont.WhiteSmallishText();
   // Shows up to two rows of icons
-  private static readonly int MaxShowPreview = 16;
+  private const int MaxShowPreview = 16;
   private AssetLocation _focusCategory = null;
   private CachedGuiElementRichtext _overview = null;
   private float _cachedOverviewScroll = 0;
@@ -87,7 +87,7 @@ public class GourmandTab {
 
   private void ComposeTab(GuiComposer composer) {
     ElementBounds dialogBounds = composer.CurParentBounds;
-    float scrollWidth = 20;
+    const float scrollWidth = 20;
     // The parent bounds were not offset by the dialog title, so do that now.
     // Also make room for the scroll bar to the right.
     ElementBounds clipBounds = ElementBounds.Fixed(
@@ -103,7 +103,7 @@ public class GourmandTab {
     }
 
     if (_focusCategory != null) {
-      float searchHeight = 30;
+      const float searchHeight = 30;
       ElementBounds buttonBounds = clipBounds.FlatCopy();
       buttonBounds.fixedX -= _shrinkParentPadding;
       buttonBounds.fixedHeight = searchHeight;
@@ -111,10 +111,10 @@ public class GourmandTab {
 
       ElementBounds searchBounds = clipBounds.FlatCopy();
       searchBounds.fixedHeight = searchHeight;
-      float buttonRightPadding = 20;
+      const float buttonRightPadding = 20;
       searchBounds.fixedX =
           buttonBounds.fixedX + buttonBounds.fixedWidth + buttonRightPadding;
-      float searchRightPadding = 2;
+      const float searchRightPadding = 2;
       searchBounds.fixedWidth = dialogBounds.fixedWidth +
                                 2 * _shrinkParentPadding - searchBounds.fixedX -
                                 searchRightPadding;
@@ -162,12 +162,12 @@ public class GourmandTab {
   }
 
   private void FilterFoods(GuiComposer composer, string search) {
-    Dictionary<string, List<ItemStack>> missing = new();
+    Dictionary<string, List<ItemStack>> missing = [];
     CompareInfo compareInfo = CultureInfo.CurrentUICulture.CompareInfo;
     DummySlot slot = new();
     StringBuilder builder = new();
     foreach (KeyValuePair<string, List<ItemStack>> foods in _focusedMissing) {
-      List<ItemStack> matching = new();
+      List<ItemStack> matching = [];
       foreach (ItemStack food in foods.Value) {
         slot.Itemstack = food;
         string foodText;
@@ -192,16 +192,16 @@ public class GourmandTab {
       }
     }
 
-    List<RichTextComponentBase> components = new();
+    List<RichTextComponentBase> components = [];
     AddFoodCategory(null, components, _focusedCategory, _focusedEaten,
                     _focusedAchievement, missing, false);
     GuiElementRichtext richtext = composer.GetRichtext("richtext");
-    richtext.Components = components.ToArray();
+    richtext.Components = [..components];
     richtext.CalcHeightAndPositions();
   }
 
-  private GuiElementRichtext GetRichtext(ElementBounds textBounds,
-                                         Action redraw, out float scrollTo) {
+  private CachedGuiElementRichtext
+  GetRichtext(ElementBounds textBounds, Action redraw, out float scrollTo) {
     if (_focusCategory == null) {
       if (_overview == null) {
         ITreeAttribute modData =
@@ -218,10 +218,10 @@ public class GourmandTab {
                 _overview = null;
               },
         };
-        List<RichTextComponentBase> components = new();
+        List<RichTextComponentBase> components = [];
         AddOverviewComponents(_overview.Redraw, components, gourmand,
                               foodAchievements, modData);
-        _overview.Components = components.ToArray();
+        _overview.Components = [..components];
 
         _cachedOverviewScroll = 0;
         scrollTo = 0;
@@ -235,12 +235,12 @@ public class GourmandTab {
           FoodAchievements.GetModData(_capi.World.Player.Entity);
       GourmandSystem gourmand = _capi.ModLoader.GetModSystem<GourmandSystem>();
       FoodAchievements foodAchievements = gourmand.FoodAchievements;
-      List<RichTextComponentBase> components = new();
+      List<RichTextComponentBase> components = [];
       AddCategoryFocusComponents(components, _focusCategory, gourmand,
                                  foodAchievements, modData);
       scrollTo = 0;
       CachedGuiElementRichtext text =
-          new(_capi, components.ToArray(),
+          new(_capi, [..components],
               textBounds) { OnDispose = OnFocusedCategoryClosed };
       return text;
     }
@@ -363,13 +363,13 @@ public class GourmandTab {
 
     // Generate two columns of text. The first column has the descriptions of
     // the fields and the second column has the values of the fields.
-    List<HeaderLine> fields = new() {
+    List<HeaderLine> fields = [
       new(Lang.Get("gourmand:earned-points"), points),
       new(Lang.Get("gourmand:lost-foods-count"), lost.Count),
       new(Lang.Get("gourmand:earned-health"), health, "F2"),
       new(Lang.Get("gourmand:points-for-next-health"), gainRate, "F2"),
       new(Lang.Get("gourmand:until-points"), untilStr),
-    };
+    ];
 
     // Find the width of the description of each field.
     CairoFont font = CairoFont.WhiteDetailText().WithLineHeightMultiplier(1.15);
@@ -382,7 +382,7 @@ public class GourmandTab {
     }
 
     // Add this much extra space between the columns.
-    double descToValueSpace = 10;
+    const double descToValueSpace = 10;
 
     // Generate the text components for every field.
     foreach (HeaderLine field in fields) {
@@ -479,7 +479,7 @@ public class GourmandTab {
                                 CairoFont.WhiteSmallText()));
     } else {
       foreach (KeyValuePair<string, List<ItemStack>> foods in missing) {
-        ItemStack[] foodsArray = foods.Value.ToArray();
+        ItemStack[] foodsArray = [..foods.Value];
         components.Add(new SlideshowItemstackTextComponent(
             _capi, foodsArray, _itemSize, EnumFloat.Inline, OnFoodClicked));
       }
@@ -487,7 +487,7 @@ public class GourmandTab {
         components.Add(
             new LinkTextComponent(_capi, Lang.Get("gourmand:more-entries"),
                                   CairoFont.WhiteSmallText(),
-                                  (l) => FocusOnCategory(category, redraw)));
+                                  (_) => FocusOnCategory(category, redraw)));
       }
     }
     components.Add(

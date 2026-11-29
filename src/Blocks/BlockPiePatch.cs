@@ -14,7 +14,7 @@ namespace Gourmand.Blocks;
 /// Patches BlockPie to walk the behaviors on GetHeldItemInfo method.
 /// </summary>
 [HarmonyPatch(typeof(BlockPie))]
-class BlockPiePatch {
+static class BlockPiePatch {
   [HarmonyPrepare]
   public static bool Prepare(MethodBase original) {
     if (original != null) {
@@ -22,13 +22,9 @@ class BlockPiePatch {
       // every method.
       return true;
     }
-    if (BlockMealPatch.ShouldSkipPatch(
-            "BlockPie.GetHeldItemInfo",
-            Harmony.GetPatchInfo(
-                typeof(BlockMeal).GetMethod("GetHeldItemInfo")))) {
-      return false;
-    }
-    return true;
+    return !BlockMealPatch.ShouldSkipPatch(
+        "BlockPie.GetHeldItemInfo",
+        Harmony.GetPatchInfo(typeof(BlockMeal).GetMethod("GetHeldItemInfo")));
   }
 
   [HarmonyPostfix]

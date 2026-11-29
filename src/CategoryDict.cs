@@ -23,7 +23,7 @@ public class CategoryDict : RecipeRegistryBase, IByteSerializable {
                       IEnumerable<Collectibles.MatchRule> collectibleRules,
                       IEnumerable<MatchRule> stackRules) {
     MatchResolver matchResolver = new(resolver, logger);
-    _rules = new();
+    _rules = [];
     IEnumerable<Collectibles.MatchRule> implicitRules =
         LoadStackRules(resolver, logger, stackRules);
     _collectibleDict =
@@ -33,7 +33,7 @@ public class CategoryDict : RecipeRegistryBase, IByteSerializable {
 
   public CategoryDict() {
     _collectibleDict = new();
-    _rules = new();
+    _rules = [];
   }
 
   public void Set(IWorldAccessor resolver, ILogger logger,
@@ -53,10 +53,10 @@ public class CategoryDict : RecipeRegistryBase, IByteSerializable {
                  IEnumerable<MatchRule> stackRules) {
     Dictionary<string, List<CookingRecipe>> cooking =
         CookingIngredientCondition.GetRecipeDict(
-            resolver.Api.ModLoader, resolver.Api as ICoreServerAPI, logger);
-    HashSet<Tuple<string, string>> implicits = new();
+            resolver.Api.ModLoader, resolver.Api as ICoreServerAPI);
+    HashSet<Tuple<string, string>> implicits = [];
 
-    Dictionary<AssetLocation, HashSet<MatchRule>> rules = new();
+    Dictionary<AssetLocation, HashSet<MatchRule>> rules = [];
     foreach (MatchRule rule in stackRules) {
       if (!rule.DependsOnSatisified(resolver.Api.ModLoader)) {
         continue;
@@ -67,7 +67,7 @@ public class CategoryDict : RecipeRegistryBase, IByteSerializable {
       foreach (AssetLocation category in rule.OutputCategories) {
         if (!rules.TryGetValue(category,
                                out HashSet<MatchRule> categoryRules)) {
-          categoryRules = new();
+          categoryRules = [];
           rules.Add(category, categoryRules);
         }
         categoryRules.Add(rule);
@@ -75,7 +75,7 @@ public class CategoryDict : RecipeRegistryBase, IByteSerializable {
     }
     foreach (KeyValuePair<AssetLocation, HashSet<MatchRule>> categoryRules in
                  rules) {
-      List<MatchRule> sorted = categoryRules.Value.ToList();
+      List<MatchRule> sorted = [..categoryRules.Value];
       sorted.Sort((a, b) =>
                       Comparer<float>.Default.Compare(b.Priority, a.Priority));
       _rules.Add(categoryRules.Key, sorted);
@@ -166,7 +166,7 @@ public class CategoryDict : RecipeRegistryBase, IByteSerializable {
 
   public void ToBytes(BinaryWriter writer) {
     _collectibleDict.ToBytes(writer);
-    HashSet<MatchRule> rules = new();
+    HashSet<MatchRule> rules = [];
     foreach (List<MatchRule> newRules in _rules.Values) {
       rules.UnionWith(newRules);
     }
@@ -195,7 +195,7 @@ public class CategoryDict : RecipeRegistryBase, IByteSerializable {
       IWorldAccessor resolver,
       IEnumerable<Collectibles.MatchRule> newCollectibleRules) {
     MatchResolver matchResolver = new(resolver, resolver.Logger);
-    HashSet<AssetLocation> emitted = new();
+    HashSet<AssetLocation> emitted = [];
     Collectibles.CategoryDict accum = new();
     foreach (Collectibles.MatchRule rule in newCollectibleRules) {
       List<CollectibleObject> objs = rule.EnumerateMatches(matchResolver);
@@ -212,7 +212,7 @@ public class CategoryDict : RecipeRegistryBase, IByteSerializable {
     using BinaryWriter writer = new(ms);
 
     _collectibleDict.ToBytes(writer);
-    HashSet<MatchRule> rules = new();
+    HashSet<MatchRule> rules = [];
     foreach (List<MatchRule> newRules in _rules.Values) {
       rules.UnionWith(newRules);
     }

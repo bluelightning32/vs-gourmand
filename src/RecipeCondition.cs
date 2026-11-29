@@ -12,29 +12,27 @@ using Vintagestory.GameContent;
 
 namespace Gourmand;
 
-public class RecipeCondition : ICondition {
-  public readonly List<ContentsCondition> ContentConditions = new();
-  private readonly string _recipeCode;
-
-  public RecipeCondition(string recipeCode) { _recipeCode = recipeCode; }
+public class RecipeCondition(string recipeCode) : ICondition {
+  public readonly List<ContentsCondition> ContentConditions = [];
+  private readonly string _recipeCode = recipeCode;
 
   /// <summary>
   /// Sets the <see cref="ContentConditions"/> field based on the recipe.
   /// </summary>
-  /// <param name="sapi">api to lookup the cooking recipe</param>
+  /// <param name="recipes">all registered recipes</param>
   /// <returns>a list of implict recipe categories that this rule depends
   /// on. The list may contain duplicates.</returns>
   public List<string> Resolve(Dictionary<string, List<CookingRecipe>> recipes,
                               ILogger logger) {
     ContentConditions.Clear();
-    List<string> implictCategories = new();
+    List<string> implictCategories = [];
     if (!recipes.TryGetValue(_recipeCode,
                              out List<CookingRecipe> recipesForCode)) {
       logger.Warning("Could not find recipe {0}", _recipeCode);
       return implictCategories;
     }
     foreach (CookingRecipe recipe in recipesForCode) {
-      List<SlotCondition> slots = new();
+      List<SlotCondition> slots = [];
       int requiredEnumerateMax = 10;
       foreach (CookingRecipeIngredient ingred in recipe.Ingredients) {
         implictCategories.Add(ingred.Code);
@@ -43,7 +41,7 @@ public class RecipeCondition : ICondition {
           requiredEnumerateMax = 3;
         }
       }
-      ContentConditions.Add(new ContentsCondition(slots.ToArray(), -1));
+      ContentConditions.Add(new ContentsCondition([..slots], -1));
     }
     return implictCategories;
   }

@@ -9,10 +9,10 @@ using Vintagestory.GameContent;
 namespace Gourmand;
 
 public class ContentBuilder {
-  public ContentBuilder() : this(Array.Empty<ItemStack>()) {}
+  public ContentBuilder() : this([]) {}
 
   public ContentBuilder(ItemStack[] contents) {
-    _contents = contents.ToList();
+    _contents = [..contents];
     ResetUsed();
   }
 
@@ -23,7 +23,7 @@ public class ContentBuilder {
     } else if (stack.Collectible is BlockContainer container) {
       return container.GetContents(resolver, stack);
     } else {
-      return Array.Empty<ItemStack>();
+      return [];
     }
   }
 
@@ -49,7 +49,7 @@ public class ContentBuilder {
 
   public static void SetContents(IWorldAccessor resolver, ItemStack stack,
                                  IEnumerable<ItemStack> contents, int slots) {
-    SetContents(resolver, stack, contents.Take(slots).ToArray());
+    SetContents(resolver, stack, [..contents.Take(slots)]);
   }
 
   public bool PushValue(ItemStack value, int slotBegin, int slotEnd) {
@@ -86,7 +86,7 @@ public class ContentBuilder {
   }
 
   public ItemStack PopValue() {
-    int i = _used[_used.Count - 1];
+    int i = _used[^1];
     ItemStack value = _contents[i];
     _contents[i] = null;
     if (i == HighestUsed) {
@@ -148,7 +148,7 @@ public class ContentBuilder {
   }
 
   private readonly List<ItemStack> _contents;
-  private readonly List<int> _used = new();
+  private readonly List<int> _used = [];
   private int _firstUnused;
   private ItemStack _base = null;
   private bool _baseUsed = false;

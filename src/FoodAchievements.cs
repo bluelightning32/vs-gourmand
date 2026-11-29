@@ -12,20 +12,23 @@ using Vintagestory.API.Datastructures;
 
 namespace Gourmand;
 
-public class AchievementPoints {
+public class AchievementPoints(ModDependency[] dependsOn,
+                               ModDependency[] dependsOnAny, int points,
+                               int bonusAt, int bonus,
+                               AchievementPoints[] add) {
   /// <summary>
   /// This is a list of modids that the achievement depends on. Ignore this
   /// achievement if one of the mods in this list is not installed.
   /// </summary>
   [JsonProperty("dependsOn")]
-  public ModDependency[] DependsOn { get; private set; }
+  public ModDependency[] DependsOn { get; private set; } = dependsOn ?? [];
 
   /// <summary>
   /// Only include this achievement if at least one of the mods in the list is
   /// installed. DependsOnAny is ignored when it is null.
   /// </summary>
   [JsonProperty("dependsOnAny")]
-  public ModDependency[] DependsOnAny { get; private set; }
+  public ModDependency[] DependsOnAny { get; private set; } = dependsOnAny;
 
   /// <summary>
   /// Ignore this achievement if the total BonusAs is 0. This is useful for
@@ -43,15 +46,15 @@ public class AchievementPoints {
   /// </summary>
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(1)]
-  public int Points { get; private set; }
+  public int Points { get; private set; } = points;
 
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(0)]
-  public int BonusAt { get; private set; }
+  public int BonusAt { get; private set; } = bonusAt;
 
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(0)]
-  public int Bonus { get; private set; }
+  public int Bonus { get; private set; } = bonus;
   [JsonProperty("description")]
   public string Description { get; private set; }
 
@@ -66,18 +69,7 @@ public class AchievementPoints {
   /// the elements in the list only exist when certain mods are installed.
   /// </summary>
   [JsonProperty("add")]
-  public AchievementPoints[] Add { get; private set; }
-
-  public AchievementPoints(ModDependency[] dependsOn,
-                           ModDependency[] dependsOnAny, int points,
-                           int bonusAt, int bonus, AchievementPoints[] add) {
-    DependsOn = dependsOn ?? Array.Empty<ModDependency>();
-    DependsOnAny = dependsOnAny;
-    Points = points;
-    BonusAt = bonusAt;
-    Bonus = bonus;
-    Add = add;
-  }
+  public AchievementPoints[] Add { get; private set; } = add;
 
   public int GetPoints(int eaten) {
     int points = Points * eaten;
@@ -109,7 +101,7 @@ public class AchievementPoints {
       Add = null;
       return false;
     }
-    foreach (AchievementPoints add in Add ?? Array.Empty<AchievementPoints>()) {
+    foreach (AchievementPoints add in Add ?? []) {
       if (!add.Resolve(loader)) {
         continue;
       }
@@ -130,16 +122,18 @@ public class AchievementPoints {
   }
 }
 
-public class HealthFunctionPiece : IComparable<HealthFunctionPiece> {
+public class HealthFunctionPiece(ModDependency[] dependsOn, int points,
+                                 int health, HealthFunctionPiece[] add)
+    : IComparable<HealthFunctionPiece> {
   /// <summary>
   /// This is a list of modids that the achievement depends on. Ignore this
   /// achievement if one of the mods in this list is not installed.
   /// </summary>
   [JsonProperty("dependsOn")]
-  public ModDependency[] DependsOn { get; private set; }
+  public ModDependency[] DependsOn { get; private set; } = dependsOn ?? [];
 
-  public int Points { get; private set; }
-  public float Health { get; private set; }
+  public int Points { get; private set; } = points;
+  public float Health { get; private set; } = health;
 
   /// <summary>
   /// The Points and Health values will get the sum of all the corresponding
@@ -149,15 +143,7 @@ public class HealthFunctionPiece : IComparable<HealthFunctionPiece> {
   [JsonProperty("add")]
   public HealthFunctionPiece[] Add {
     get; private set;
-  }
-
-  public HealthFunctionPiece(ModDependency[] dependsOn, int points, int health,
-                             HealthFunctionPiece[] add) {
-    DependsOn = dependsOn ?? Array.Empty<ModDependency>();
-    Points = points;
-    Health = health;
-    Add = add;
-  }
+  } = add;
 
   public int CompareTo(HealthFunctionPiece other) {
     return Points - other.Points;
@@ -179,8 +165,7 @@ public class HealthFunctionPiece : IComparable<HealthFunctionPiece> {
       Add = null;
       return false;
     }
-    foreach (HealthFunctionPiece add in Add ??
-             Array.Empty<HealthFunctionPiece>()) {
+    foreach (HealthFunctionPiece add in Add ?? []) {
       if (!add.Resolve(loader)) {
         continue;
       }
@@ -193,45 +178,36 @@ public class HealthFunctionPiece : IComparable<HealthFunctionPiece> {
 }
 
 public class PointBreakdown {
-  public Dictionary<string, int> GrantedPoints = new();
-  public Dictionary<string, int> AvailablePoints = new();
-  public Dictionary<string, int> AvailableBonus = new();
+  public Dictionary<string, int> GrantedPoints = [];
+  public Dictionary<string, int> AvailablePoints = [];
+  public Dictionary<string, int> AvailableBonus = [];
 }
 
 [JsonObject(MemberSerialization.OptIn)]
-public class FoodAchievements {
+public class FoodAchievements(
+    [JsonProperty("hints")] string[] rawHints,
+    [
+      JsonProperty("achievements")
+    ] Dictionary<string, AchievementPoints> rawAchievements,
+    [JsonProperty("hideExactFoodPoints")] bool hideExactFoodPoints,
+    [JsonProperty("healthPoints")] HealthFunctionPiece[] healthPoints) {
   [JsonProperty("hints")]
-  public readonly string[] RawHints;
+  public readonly string[] RawHints = rawHints ?? [];
 
-  private readonly List<AssetLocation> _hints;
+  private readonly List<AssetLocation> _hints = [];
 
   [JsonProperty("achievements")]
   public readonly IReadOnlyDictionary<string, AchievementPoints>
-      RawAchievements;
-  private readonly Dictionary<AssetLocation, AchievementPoints> _achievements;
+      RawAchievements = rawAchievements;
+  private readonly Dictionary<AssetLocation, AchievementPoints> _achievements =
+      [];
   [JsonProperty]
-  public readonly HealthFunctionPiece[] HealthPoints;
-  private readonly SortedSet<HealthFunctionPiece> _healthFunc;
+  public readonly HealthFunctionPiece[] HealthPoints = healthPoints;
+  private readonly SortedSet<HealthFunctionPiece> _healthFunc =
+      [..healthPoints];
   [JsonProperty]
   [DefaultValue(false)]
-  public readonly bool HideExactFoodPoints = false;
-
-  public FoodAchievements(
-      [JsonProperty("hints")] string[] rawHints,
-      [
-        JsonProperty("achievements")
-      ] Dictionary<string, AchievementPoints> rawAchievements,
-      [JsonProperty("hideExactFoodPoints")] bool hideExactFoodPoints,
-      [JsonProperty("healthPoints")] HealthFunctionPiece[] healthPoints) {
-    RawHints = rawHints ?? Array.Empty<string>();
-    _hints = new();
-    RawAchievements = rawAchievements;
-    _achievements = new();
-    HideExactFoodPoints = hideExactFoodPoints;
-    HealthPoints = healthPoints;
-
-    _healthFunc = new(healthPoints);
-  }
+  public readonly bool HideExactFoodPoints = hideExactFoodPoints;
 
   public void Resolve(string domain, IModLoader loader) {
     _hints.Clear();
@@ -293,8 +269,7 @@ public class FoodAchievements {
   }
 
   public float GetHealthForPoints(int points) {
-    return GetHealthFunctionPiece(points, out float gainRate,
-                                  out int untilPoints);
+    return GetHealthFunctionPiece(points, out _, out _);
   }
 
   public int GetPointsForAchievements(ILogger logger, ITreeAttribute moddata) {
@@ -379,7 +354,7 @@ public class FoodAchievements {
 
   public List<string> GetHints(IWorldAccessor resolver, CategoryDict catdict,
                                ItemStack food) {
-    List<string> hints = new();
+    List<string> hints = [];
     foreach (AssetLocation hint in _hints) {
       CategoryValue value = catdict.GetValue(resolver, hint, food);
       if (value == null || value.Value == null) {
@@ -515,7 +490,7 @@ public class FoodAchievements {
     ITreeAttribute achieved = moddata.GetOrAddTreeAttribute("achieved");
     ITreeAttribute eatenValues =
         achieved.GetOrAddTreeAttribute(category.ToString());
-    HashSet<string> given = new();
+    HashSet<string> given = [];
     foreach (ItemStack stack in catdict.EnumerateMatches(resolver, category)) {
       CategoryValue value = catdict.GetValue(resolver, category, stack);
       string categoryValue =
@@ -551,7 +526,7 @@ public class FoodAchievements {
                              AssetLocation category, ITreeAttribute moddata,
                              int maxEntries,
                              out Dictionary<string, List<ItemStack>> missing) {
-    missing = new();
+    missing = [];
     if (!_achievements.ContainsKey(category)) {
       return false;
     }
@@ -570,7 +545,7 @@ public class FoodAchievements {
         if (missing.Count >= maxEntries) {
           return true;
         }
-        stacks = new();
+        stacks = [];
         missing.Add(categoryValue, stacks);
       }
       stacks.Add(stack);
@@ -580,7 +555,7 @@ public class FoodAchievements {
 
   public Dictionary<AssetLocation, Tuple<int, AchievementPoints>>
   GetAchievementStats(ITreeAttribute moddata) {
-    Dictionary<AssetLocation, Tuple<int, AchievementPoints>> result = new();
+    Dictionary<AssetLocation, Tuple<int, AchievementPoints>> result = [];
     ITreeAttribute achieved = moddata.GetOrAddTreeAttribute("achieved");
     foreach (var entry in _achievements) {
       // This is indexed by the category value as a string, and the value is an
@@ -655,7 +630,7 @@ public class FoodAchievements {
         (int)((foodDecision.Count + oldLostCount) * deathPenaltyMax) -
         oldLostCount;
     var loseFoods = foodDecision.Where((kv) => kv.Value)
-                        .OrderBy((kv) => rand.Next())
+                        .OrderBy((_) => rand.Next())
                         .Take(loseAtMost);
     foreach (var entry in loseFoods) {
       if (entry.Value) {

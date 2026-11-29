@@ -23,8 +23,7 @@ public class RecipeCondition {
     Dictionary<string, List<CookingRecipe>> cooking =
         CookingIngredientCondition.GetRecipeDict(
             LoadAssets.Server.Api.ModLoader,
-            LoadAssets.Server.Api as ICoreServerAPI,
-            LoadAssets.Server.Api.Logger);
+            LoadAssets.Server.Api as ICoreServerAPI);
     List<string> implicits =
         condition.Resolve(cooking, LoadAssets.Server.Api.Logger);
 
@@ -65,8 +64,7 @@ public class RecipeCondition {
     Dictionary<string, List<CookingRecipe>> cooking =
         CookingIngredientCondition.GetRecipeDict(
             LoadAssets.Server.Api.ModLoader,
-            LoadAssets.Server.Api as ICoreServerAPI,
-            LoadAssets.Server.Api.Logger);
+            LoadAssets.Server.Api as ICoreServerAPI);
     List<string> implicits =
         condition.Resolve(cooking, LoadAssets.Server.Api.Logger);
     Assert.IsEmpty(implicits);
@@ -90,8 +88,7 @@ public class RecipeCondition {
     Dictionary<string, List<CookingRecipe>> cooking =
         CookingIngredientCondition.GetRecipeDict(
             LoadAssets.Server.Api.ModLoader,
-            LoadAssets.Server.Api as ICoreServerAPI,
-            LoadAssets.Server.Api.Logger);
+            LoadAssets.Server.Api as ICoreServerAPI);
     List<string> implicits =
         condition.Resolve(cooking, LoadAssets.Server.Api.Logger);
     Assert.IsNotEmpty(implicits);

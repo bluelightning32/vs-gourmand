@@ -11,14 +11,14 @@ using Vintagestory.GameContent;
 
 namespace Gourmand.Blocks;
 
-#pragma warning disable IDE1006
+#pragma warning disable IDE1006, RCS1163, IDE0060
 
 /// <summary>
 /// Patches BlockMeal to walk the behaviors on the OnHeldInteract,
 /// OnBlockInteract, and OnContainedInteract methods.
 /// </summary>
 [HarmonyPatch(typeof(BlockMeal))]
-class BlockMealPatch {
+static class BlockMealPatch {
   private static MethodInfo _PlacedBlockEating;
 
   public static bool ShouldSkipPatch(string name, Patches existing) {
@@ -358,4 +358,4 @@ class BlockMealPatch {
   }
 }
 
-#pragma warning restore IDE1006
+#pragma warning restore RCS1163, IDE1006, IDE0060

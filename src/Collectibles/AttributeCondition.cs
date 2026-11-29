@@ -10,23 +10,18 @@ using Vintagestory.API.Datastructures;
 
 namespace Gourmand.Collectibles;
 
-public class AttributeCondition : ICondition {
+public class AttributeCondition(string[] path, JToken value,
+                                AssetLocation[] outputs)
+    : ICondition {
   [JsonProperty(Required = Required.Always)]
-  readonly public string[] Path;
+  readonly public string[] Path = path;
   [JsonProperty]
-  public readonly JToken Value;
+  public readonly JToken Value = value;
   [JsonProperty]
-  public readonly AssetLocation[] Outputs;
+  public readonly AssetLocation[] Outputs = outputs ?? [];
 
   [JsonIgnore]
   public IEnumerable<AssetLocation> Categories => Outputs;
-
-  public AttributeCondition(string[] path, JToken value,
-                            AssetLocation[] outputs) {
-    Path = path;
-    Value = value;
-    Outputs = outputs ?? Array.Empty<AssetLocation>();
-  }
 
   public IEnumerable<KeyValuePair<AssetLocation, IAttribute[]>>
   GetCategories(IWorldAccessor resolver, IReadonlyCategoryDict catdict,
@@ -37,15 +32,14 @@ public class AttributeCondition : ICondition {
     }
     foreach (AssetLocation category in Outputs) {
       yield return new KeyValuePair<AssetLocation, IAttribute[]>(
-          category, new IAttribute[1] { found.ToAttribute() });
+          category, [found.ToAttribute()]);
     }
   }
 
   public void EnumerateMatches(MatchResolver resolver,
                                ref List<CollectibleObject> matches) {
-    matches ??= resolver.Resolver.Blocks
-                    .Concat<CollectibleObject>(resolver.Resolver.Items)
-                    .ToList();
+    matches ??= [..resolver.Resolver.Blocks.Concat<CollectibleObject>(
+        resolver.Resolver.Items)];
     matches.RemoveAll((c) => !IsMatch(c.Attributes));
   }
 

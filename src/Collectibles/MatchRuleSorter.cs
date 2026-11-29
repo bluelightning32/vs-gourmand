@@ -16,15 +16,15 @@ public struct RuleOrCategory {
 }
 
 public class MatchRuleSorter {
-  public readonly List<RuleOrCategory> Result = new();
+  public readonly List<RuleOrCategory> Result = [];
 
   // Tracks all categories and which rules generate those categories.
   private readonly Dictionary<AssetLocation, List<MatchRule>>
-      _categoryGenerators = new();
+      _categoryGenerators = [];
   private readonly int _totalRules = 0;
-  private readonly HashSet<MatchRule> _visitedRules = new();
-  private readonly HashSet<AssetLocation> _visitedCategories = new();
-  private readonly List<AssetLocation> _path = new();
+  private readonly HashSet<MatchRule> _visitedRules = [];
+  private readonly HashSet<AssetLocation> _visitedCategories = [];
+  private readonly List<AssetLocation> _path = [];
 
   public MatchRuleSorter(IEnumerable<MatchRule> rules, IModLoader modLoader) {
     foreach (MatchRule rule in rules) {
@@ -34,7 +34,7 @@ public class MatchRuleSorter {
       foreach (AssetLocation category in rule.OutputCategories) {
         if (!_categoryGenerators.TryGetValue(category,
                                              out List<MatchRule> generators)) {
-          generators = new();
+          generators = [];
           _categoryGenerators.Add(category, generators);
         }
         generators.Add(rule);
@@ -66,7 +66,7 @@ public class MatchRuleSorter {
     if (_path.Count <= _totalRules) {
       return;
     }
-    AssetLocation last = _path[_path.Count - 1];
+    AssetLocation last = _path[^1];
     int cycleStart = _path.FindLastIndex(_path.Count - 2, a => a == last) + 1;
     StringBuilder b = new("Cycle in category dependencies: ");
     for (int i = cycleStart; i < _path.Count; ++i) {

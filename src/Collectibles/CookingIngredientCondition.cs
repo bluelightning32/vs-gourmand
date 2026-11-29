@@ -12,21 +12,16 @@ using Vintagestory.GameContent;
 
 namespace Gourmand.Collectibles;
 
-public class CookingIngredientCondition : ICondition {
+public class CookingIngredientCondition(string cookingRecipe, string ingredient,
+                                        AssetLocation[] outputs)
+    : ICondition {
   [JsonProperty(Required = Required.Always)]
-  readonly public string Recipe;
+  readonly public string Recipe = cookingRecipe;
   [JsonProperty(Required = Required.Always)]
-  readonly public string Ingredient;
+  readonly public string Ingredient = ingredient;
 
   [JsonProperty]
-  public readonly AssetLocation[] Outputs;
-
-  public CookingIngredientCondition(string cookingRecipe, string ingredient,
-                                    AssetLocation[] outputs) {
-    Recipe = cookingRecipe;
-    Ingredient = ingredient;
-    Outputs = outputs ?? Array.Empty<AssetLocation>();
-  }
+  public readonly AssetLocation[] Outputs = outputs ?? [];
 
   [JsonIgnore]
   public IEnumerable<AssetLocation> Categories => Outputs;
@@ -89,7 +84,7 @@ public class CookingIngredientCondition : ICondition {
           // reference exception.
           apiFieldInfo.SetValue(system, sapi);
         }
-        method.Invoke(system, Array.Empty<object>());
+        method.Invoke(system, []);
         recipes =
             (List<CookingRecipe>)mixingRecipesFieldInfo.GetValue(registry);
       }
@@ -105,14 +100,18 @@ public class CookingIngredientCondition : ICondition {
     return mixing == null ? vanilla : vanilla.Concat(mixing);
   }
 
+  /// <summary>
+  /// Index the recipes by recipe code
+  /// </summary>
+  /// <param name="recipes">the recipes to index</param>
+  /// <returns>the input recipes, indexed by their recipe.Code</returns>
   public static Dictionary<string, List<CookingRecipe>>
-  GetRecipeDict(IEnumerable<CookingRecipe> recipes, ICoreServerAPI sapi,
-                ILogger logger) {
-    Dictionary<string, List<CookingRecipe>> result = new();
+  GetRecipeDict(IEnumerable<CookingRecipe> recipes) {
+    Dictionary<string, List<CookingRecipe>> result = [];
     foreach (CookingRecipe recipe in recipes) {
       if (!result.TryGetValue(recipe.Code,
                               out List<CookingRecipe> recipesForCode)) {
-        recipesForCode = new();
+        recipesForCode = [];
         result.Add(recipe.Code, recipesForCode);
       }
       recipesForCode.Add(recipe);
@@ -120,9 +119,15 @@ public class CookingIngredientCondition : ICondition {
     return result;
   }
 
+  /// <summary>
+  /// Get the registered cooking recipes, indexed by their recipe.Code.
+  /// </summary>
+  /// <param name="loader"></param>
+  /// <param name="sapi"></param>
+  /// <returns>the input recipes, indexed by their recipe.Code</returns>
   public static Dictionary<string, List<CookingRecipe>>
-  GetRecipeDict(IModLoader loader, ICoreServerAPI sapi, ILogger logger) {
-    return GetRecipeDict(GetRecipes(loader, sapi), sapi, logger);
+  GetRecipeDict(IModLoader loader, ICoreServerAPI sapi) {
+    return GetRecipeDict(GetRecipes(loader, sapi));
   }
 
   public CookingRecipeIngredient
@@ -172,10 +177,10 @@ public class CookingIngredientCondition : ICondition {
                                ref List<CollectibleObject> matches) {
     var enumerable = EnumerateCollectibles(resolver);
     if (matches == null) {
-      matches = enumerable?.ToList() ?? new();
+      matches = enumerable?.ToList() ?? [];
       return;
     }
-    HashSet<CollectibleObject> matchSet = enumerable?.ToHashSet() ?? new();
+    HashSet<CollectibleObject> matchSet = enumerable?.ToHashSet() ?? [];
     matches.RemoveAll(c => !matchSet.Contains(c));
   }
 
@@ -184,15 +189,13 @@ public class CookingIngredientCondition : ICondition {
                 CollectibleObject match) {
     foreach (AssetLocation category in Outputs) {
       yield return new KeyValuePair<AssetLocation, IAttribute[]>(
-          category,
-          new IAttribute[1] { new StringAttribute(match.Code.ToString()) });
+          category, [new StringAttribute(match.Code.ToString())]);
     }
   }
 
   public static MatchRule CreateImplicitRule(string recipe, string ingredient) {
     return new MatchRule(new CookingIngredientCondition(
         recipe, ingredient,
-        new AssetLocation[] { CategoryDict.ImplictIngredientCategory(
-            recipe, ingredient) }));
+        [CategoryDict.ImplictIngredientCategory(recipe, ingredient)]));
   }
 }

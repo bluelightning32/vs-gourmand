@@ -20,7 +20,7 @@ public class CategoryValue : IEquatable<CategoryValue>, IByteSerializable {
   }
 
   public CategoryValue(BinaryReader reader) {
-    Value = new();
+    Value = [];
     FromBytes(reader, null);
   }
 
@@ -48,7 +48,7 @@ public class CategoryValue : IEquatable<CategoryValue>, IByteSerializable {
     if (Value == null) {
       builder.Append(" null }");
     } else {
-      builder.Append("[");
+      builder.Append('[');
       foreach (IAttribute value in Value) {
         builder.Append(value.ToString());
         builder.Append(", ");

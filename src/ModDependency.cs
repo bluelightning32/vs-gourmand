@@ -5,20 +5,14 @@ using Vintagestory.API.Config;
 
 namespace Gourmand;
 
-public class ModDependency {
+public class ModDependency(string modId, string versionAtLeast,
+                           string versionBefore) {
   [JsonProperty("modid", Required = Required.Always)]
-  public readonly string ModId;
+  public readonly string ModId = modId;
   [JsonProperty("versionAtLeast")]
-  public readonly string VersionAtLeast = null;
+  public readonly string VersionAtLeast = versionAtLeast;
   [JsonProperty("versionBefore")]
-  public readonly string VersionBefore = null;
-
-  public ModDependency(string modId, string versionAtLeast,
-                       string versionBefore) {
-    ModId = modId;
-    VersionAtLeast = versionAtLeast;
-    VersionBefore = versionBefore;
-  }
+  public readonly string VersionBefore = versionBefore;
 
   public bool IsSatisified(IModLoader modLoader) {
     Mod mod = modLoader.GetMod(ModId);

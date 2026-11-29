@@ -59,13 +59,13 @@ public class MatchRuleJson {
       AssetLocation[] deletes, int enumerateMax, CategoryCondition category,
       AttributeCondition[] attributes, string importRecipe,
       SlotCondition[] slots, int contentsMinSlots) {
-    DependsOn = dependsOn ?? Array.Empty<ModDependency>();
+    DependsOn = dependsOn ?? [];
     Priority = priority;
-    _rawOutputs = rawOutputs ?? new Dictionary<string, JToken[]>();
-    Deletes = deletes ?? Array.Empty<AssetLocation>();
+    _rawOutputs = rawOutputs ?? [];
+    Deletes = deletes ?? [];
     EnumerateMax = enumerateMax;
     Category = category;
-    Attributes = attributes ?? Array.Empty<AttributeCondition>();
+    Attributes = attributes ?? [];
     ImportRecipe = importRecipe;
     Slots = slots;
     ContentsMinSlots = contentsMinSlots;
@@ -132,7 +132,6 @@ public class MatchRule : MatchRuleJson {
   /// Construct a CollectibleMatchRule. To create this from json, call
   /// CollectibleMatchRuleConverter.AddConverter first.
   /// </summary>
-  /// <param name="itemClass">whether this rule matches blocks or items</param>
   /// <param name="domain">the default domain for assets</param>
   /// <param name="json">the unresolved json data</param>
   public MatchRule(string domain, MatchRuleJson json) : base(json) {
@@ -140,21 +139,20 @@ public class MatchRule : MatchRuleJson {
     // Parse the keys from RawOutputs into AssetLocations for outputs. Also fix
     // the strings in _rawOutputs to include the domain. Fixing the domain is
     // important in case this MatchRule is serialized back to JSON.
-    KeyValuePair<string, JToken[]>[] rawOutputs = RawOutputs.ToArray();
+    KeyValuePair<string, JToken[]>[] rawOutputs = [..RawOutputs];
     _rawOutputs.Clear();
     foreach (KeyValuePair<string, JToken[]> p in rawOutputs) {
       AssetLocation category = AssetLocation.Create(p.Key, domain);
       _rawOutputs.Add(category.ToString(), p.Value);
-      outputs.Add(
-          category,
-          p.Value.Select((a) => new JsonObject(a).ToAttribute()).ToList());
+      outputs.Add(category,
+                  [..p.Value.Select((a) => new JsonObject(a).ToAttribute())]);
     }
     Outputs = outputs;
     SetConditions();
   }
 
   private void SetConditions() {
-    List<Tuple<string, ICondition>> conditions = new();
+    List<Tuple<string, ICondition>> conditions = [];
     if (Category != null) {
       conditions.Add(new("category", Category));
     }
@@ -165,14 +163,13 @@ public class MatchRule : MatchRuleJson {
       conditions.Add(new("attribute", attribute));
     }
     if (Slots != null || ContentsMinSlots >= 0) {
-      _contentsCondition = new ContentsCondition(
-          Slots ?? Array.Empty<SlotCondition>(), ContentsMinSlots);
+      _contentsCondition = new ContentsCondition(Slots ?? [], ContentsMinSlots);
       conditions.Add(new("contents", _contentsCondition));
     } else {
       _contentsCondition = null;
     }
     Conditions = conditions;
-    _conditionsByCategory = new();
+    _conditionsByCategory = [];
     foreach (AssetLocation category in OutputCategories) {
       if (_conditionsByCategory.ContainsKey(category)) {
         // This duplicate key was already processed.
@@ -183,9 +180,8 @@ public class MatchRule : MatchRuleJson {
       } else {
         _conditionsByCategory.Add(
             category,
-            Conditions.Where(c => c.Item2.Categories.Contains(category))
-                .Select(c => c.Item2)
-                .ToList());
+            [..Conditions.Where(c => c.Item2.Categories.Contains(category))
+                 .Select(c => c.Item2)]);
       }
     }
   }
@@ -194,14 +190,14 @@ public class MatchRule : MatchRuleJson {
   /// Processes the <see cref="ImportRecipe"/> field and merges any slots it
   /// creates with the existing slots.
   /// </summary>
-  /// <param name="sapi">api to lookup the cooking recipe</param>
+  /// <param name="recipes">all registered recipes</param>
   /// <returns>a list of implict recipe categories that this rule depends
   /// on</returns>
   public List<string>
   ResolveImports(Dictionary<string, List<CookingRecipe>> recipes,
                  ILogger logger) {
     if (ImportRecipe == null) {
-      return new();
+      return [];
     }
     _recipeCondition = new(ImportRecipe);
     List<string> result = _recipeCondition.Resolve(recipes, logger);
@@ -268,7 +264,7 @@ public class MatchRule : MatchRuleJson {
       }
       return null;
     }
-    List<IAttribute> result = new();
+    List<IAttribute> result = [];
     foreach (ICondition c in conditions) {
       c.AppendValue(resolver, catdict, category, stack, result);
     }

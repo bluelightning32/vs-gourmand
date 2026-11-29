@@ -5,7 +5,7 @@ namespace Gourmand;
 public static class EnumerableExtensions {
   public static IEnumerable<T>
   Interleave<T>(this IEnumerable<IEnumerable<T>> source) {
-    List<IEnumerator<T>> available = new();
+    List<IEnumerator<T>> available = [];
     foreach (IEnumerable<T> found in source) {
       IEnumerator<T> iter = found.GetEnumerator();
       if (iter.MoveNext()) {

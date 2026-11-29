@@ -43,8 +43,7 @@ public interface IReadonlyCategoryDict {
 
 public class CategoryDict : IReadonlyCategoryDict, IByteSerializable {
   readonly Dictionary<AssetLocation,
-                      Dictionary<CollectibleObject, CategoryValue>> _byCat =
-      new();
+                      Dictionary<CollectibleObject, CategoryValue>> _byCat = [];
 
   public CategoryDict() {}
 
@@ -97,7 +96,7 @@ public class CategoryDict : IReadonlyCategoryDict, IByteSerializable {
     if (!_byCat.TryGetValue(
             category,
             out Dictionary<CollectibleObject, CategoryValue> catDict)) {
-      catDict = new();
+      catDict = [];
       _byCat.Add(category, catDict);
     }
     catDict.Add(collectible, value);
@@ -108,7 +107,7 @@ public class CategoryDict : IReadonlyCategoryDict, IByteSerializable {
     if (!_byCat.TryGetValue(
             category,
             out Dictionary<CollectibleObject, CategoryValue> catDict)) {
-      catDict = new();
+      catDict = [];
       _byCat.Add(category, catDict);
     }
     catDict[collectible] = value;
@@ -169,9 +168,8 @@ public class CategoryDict : IReadonlyCategoryDict, IByteSerializable {
     _byCat.Clear();
     int count1 = reader.ReadInt32();
     for (int i = 0; i < count1; ++i) {
-      AssetLocation category =
-          new AssetLocation(reader.ReadString(), reader.ReadString());
-      Dictionary<CollectibleObject, CategoryValue> collectibles = new();
+      AssetLocation category = new(reader.ReadString(), reader.ReadString());
+      Dictionary<CollectibleObject, CategoryValue> collectibles = [];
       _byCat.Add(category, collectibles);
       int categoryCount = reader.ReadInt32();
       for (int j = 0; j < categoryCount; ++j) {
@@ -210,7 +208,7 @@ public class CategoryDict : IReadonlyCategoryDict, IByteSerializable {
   /// <param name="category">what to register</param>
   /// <returns>true the category was registered</returns>
   public bool Register(AssetLocation category) {
-    return _byCat.TryAdd(category, new());
+    return _byCat.TryAdd(category, []);
   }
 
   public static AssetLocation ImplictIngredientCategory(string recipe,

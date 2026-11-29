@@ -94,7 +94,7 @@ public class ClientCommands {
     result.AppendLine($"  Until points: {untilPoints}");
     foreach (var category in achievements) {
       result.AppendLine();
-      result.AppendLine($"  Food category: {category.Key.ToString()}");
+      result.AppendLine($"  Food category: {category.Key}");
       if (category.Value.Item2.BonusAt != 0) {
         result.AppendLine(
             $"    Eaten foods: {category.Value.Item1}/{category.Value.Item2.BonusAt}");

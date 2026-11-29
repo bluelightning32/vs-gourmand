@@ -30,6 +30,7 @@ dotnet_diagnostic.IDE0046.severity = silent
 dotnet_diagnostic.MSTEST0058.severity = none
 dotnet_diagnostic.RCS1123.severity = silent
 dotnet_diagnostic.IDE0045.severity = silent
+dotnet_diagnostic.IDE0053.severity = silent
 [*.{cs,vb}]
 
 # Organize usings
@@ -128,6 +129,9 @@ csharp_style_prefer_range_operator = true:suggestion
 csharp_style_throw_expression = true:suggestion
 csharp_style_unused_value_assignment_preference = discard_variable:suggestion
 csharp_style_unused_value_expression_statement_preference = discard_variable:silent
+
+# Namespaces
+csharp_style_namespace_declarations = file_scoped:suggestion
 
 # 'using' directive preferences
 csharp_using_directive_placement = outside_namespace:silent

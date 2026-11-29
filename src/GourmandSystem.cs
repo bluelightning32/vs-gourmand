@@ -72,8 +72,6 @@ public class GourmandSystem : ModSystem {
     _ = new ServerCommands(sapi);
   }
 
-  public override void AssetsLoaded(ICoreAPI api) { base.AssetsLoaded(api); }
-
   public override void AssetsFinalize(ICoreAPI api) {
     base.AssetsFinalize(api);
 
@@ -158,7 +156,7 @@ public class GourmandSystem : ModSystem {
     stopwatch.Start();
     var collectibleFiles =
         sapi.Assets.GetMany<JToken>(Mod.Logger, "recipes/matchers/collectible");
-    List<Collectibles.MatchRule> collectibleRules = new();
+    List<Collectibles.MatchRule> collectibleRules = [];
     foreach (var matcher in collectibleFiles) {
       try {
         collectibleRules.AddRange(LoadMaybeArray<Collectibles.MatchRule>(
@@ -171,7 +169,7 @@ public class GourmandSystem : ModSystem {
 
     var stackFiles =
         sapi.Assets.GetMany<JToken>(Mod.Logger, "recipes/matchers/itemstack");
-    List<MatchRule> stackRules = new();
+    List<MatchRule> stackRules = [];
     foreach (var matcher in stackFiles) {
       try {
         stackRules.AddRange(

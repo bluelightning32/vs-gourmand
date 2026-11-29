@@ -5,10 +5,8 @@ using Vintagestory.API.Common;
 
 namespace Gourmand;
 
-public class AllStacksList : IReadOnlyList<ItemStack> {
-  private readonly IWorldAccessor _resolver;
-
-  public AllStacksList(IWorldAccessor resolver) { _resolver = resolver; }
+public class AllStacksList(IWorldAccessor resolver) : IReadOnlyList<ItemStack> {
+  private readonly IWorldAccessor _resolver = resolver;
 
   public ItemStack this[int index] {
     get {

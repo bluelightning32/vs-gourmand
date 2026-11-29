@@ -12,24 +12,20 @@ using System.ComponentModel;
 
 namespace Gourmand;
 
-public class CategoryCondition : ICondition {
+public class CategoryCondition(AssetLocation input, AssetLocation[] outputs)
+    : ICondition {
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(false)]
   public bool IgnoreMissing;
   [JsonProperty(Required = Required.Always)]
-  readonly public AssetLocation Input;
+  readonly public AssetLocation Input = input;
   [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
   [DefaultValue(int.MaxValue)]
   public int EnumeratePerDistinct;
   [JsonProperty]
-  public readonly AssetLocation[] Outputs;
+  public readonly AssetLocation[] Outputs = outputs ?? [];
 
   public IEnumerable<AssetLocation> Categories => Outputs;
-
-  public CategoryCondition(AssetLocation input, AssetLocation[] outputs) {
-    Input = input;
-    Outputs = outputs ?? Array.Empty<AssetLocation>();
-  }
 
   public bool IsMatch(IWorldAccessor resolver, IReadonlyCategoryDict catdict,
                       ItemStack stack) {
@@ -61,15 +57,14 @@ public class CategoryCondition : ICondition {
       } else {
         Dictionary<List<IAttribute>, int> distinctCounts =
             new(new ListIAttributeComparer());
-        return input.Where((c) => IsEnumerableDistinctMatch(resolver, catdict,
-                                                            c, distinctCounts));
+        return input.Where(
+            (c) => IsEnumerableDistinctMatch(catdict, c, distinctCounts));
       }
     }
   }
 
   private bool
-  IsEnumerableDistinctMatch(IWorldAccessor resolver,
-                            IReadonlyCategoryDict catdict, ItemStack stack,
+  IsEnumerableDistinctMatch(IReadonlyCategoryDict catdict, ItemStack stack,
                             Dictionary<List<IAttribute>, int> distinctCounts) {
     List<IAttribute> value = catdict.GetValue(Input, stack.Collectible).Value;
     int count = distinctCounts.GetValueOrDefault(value, 0);

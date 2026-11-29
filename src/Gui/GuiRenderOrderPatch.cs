@@ -16,16 +16,12 @@ namespace Gourmand.Gui;
 // Fix a zorder glitch with the character dialog.
 // This is a workaround for
 // https://github.com/anegostudios/VintageStory-Issues/issues/4085.
-class GuiDialogPatch {
+static class GuiDialogPatch {
   [HarmonyPrepare]
   public static bool Prepare() {
-    if (BlockMealPatch.ShouldSkipPatch(
-            "GuiDialog",
-            Harmony.GetPatchInfo(
-                typeof(GuiDialogCharacter).GetMethod("OnRenderGUI")))) {
-      return false;
-    }
-    return true;
+    return !BlockMealPatch.ShouldSkipPatch(
+        "GuiDialog", Harmony.GetPatchInfo(
+                         typeof(GuiDialogCharacter).GetMethod("OnRenderGUI")));
   }
 
   [HarmonyPrefix]

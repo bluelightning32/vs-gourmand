@@ -12,9 +12,8 @@ namespace Gourmand.CollectibleBehaviors;
 /// Show the available Gourmand points for the item in the item info. This
 /// behavior should only be installed on the client side.
 /// </summary>
-public class ShowPoints : CollectibleBehavior {
-  public ShowPoints(CollectibleObject collObj) : base(collObj) {}
-
+public class ShowPoints(CollectibleObject collObj) : CollectibleBehavior
+(collObj) {
   public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc,
                                        IWorldAccessor world,
                                        bool withDebugInfo) {

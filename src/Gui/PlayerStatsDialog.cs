@@ -88,8 +88,8 @@ public class PlayerStatsDialog {
     FoodAchievements foodAchievements = gourmand.FoodAchievements;
     int points =
         foodAchievements.GetPointsForAchievements(gourmand.Mod.Logger, modData);
-    float health = foodAchievements.GetHealthFunctionPiece(
-        points, out float gainRate, out int untilPoints);
+    float health =
+        foodAchievements.GetHealthFunctionPiece(points, out _, out _);
 
     float max = gourmand.FoodAchievements.HealthPoints[^1].Health;
     bar.SetLineInterval(max / 10);
@@ -109,8 +109,8 @@ public class PlayerStatsDialog {
     return null;
   }
 
-  private void ShiftElementsDown(IEnumerable<GuiElement> elements,
-                                 double onlyBelow, double shiftY) {
+  static private void ShiftElementsDown(IEnumerable<GuiElement> elements,
+                                        double onlyBelow, double shiftY) {
     int shifted = 0;
     foreach (GuiElement element in elements) {
       if (element.Bounds.fixedY > onlyBelow) {

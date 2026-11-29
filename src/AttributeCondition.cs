@@ -50,22 +50,21 @@ public class AttributeCondition : ICondition {
 
     if (value != null && value.Type != JTokenType.Null) {
       Value = new JsonObject(value).ToAttribute();
-      EnumerateValues = new IAttribute[] { Value };
+      EnumerateValues = [Value];
       RawEnumerateValues = null;
     } else {
       Value = null;
       if (enumerateValues != null) {
         EnumerateValues =
-            enumerateValues.Select(v => new JsonObject(v).ToAttribute())
-                .ToArray();
+            [..enumerateValues.Select(v => new JsonObject(v).ToAttribute())];
         RawEnumerateValues = enumerateValues;
       } else {
-        EnumerateValues = Array.Empty<IAttribute>();
+        EnumerateValues = [];
       }
     }
     AllowCast = allowCast;
 
-    Outputs = outputs ?? Array.Empty<AssetLocation>();
+    Outputs = outputs ?? [];
   }
 
   private IAttribute GetAttribute(ItemStack stack) {
@@ -120,7 +119,7 @@ public class AttributeCondition : ICondition {
     if (EnumerateValues.Length == 0) {
       yield break;
     }
-    foreach (ItemStack stack in input ?? Array.Empty<ItemStack>()) {
+    foreach (ItemStack stack in input ?? []) {
       SetAttribute(stack.Attributes, EnumerateValues[0]);
       yield return stack;
       for (int valueIndex = 1; valueIndex < EnumerateValues.Length;
