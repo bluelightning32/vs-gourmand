@@ -82,10 +82,6 @@ static class ServerApiWithAssets {
     _ = new ServerSystemModHandler(server);
     ServerCoreAPI api = (ServerCoreAPI)server.Api;
 
-    FieldInfo systemsField = server.GetType().GetField(
-        "Systems", BindingFlags.Instance | BindingFlags.NonPublic);
-    systemsField.SetValue(server, Array.Empty<ServerSystem>());
-
     server.ModEventManager = new ServerEventManager(server);
     server.EventManager =
         new CoreServerEventManager(server, server.ModEventManager);
@@ -112,14 +108,17 @@ static class ServerApiWithAssets {
     string testModDir =
         Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..");
 
-    // The mod loader constructor loads some VS DLLs. It is hardcoded to load
-    // them from AppDomain.CurrentDomain.BaseDirectory, expecting that to be the
-    // VS installation directory. The preferred way to change that property in
-    // .net 8+ is to set the following variable.
-    AppDomain.CurrentDomain.SetData("APP_CONTEXT_BASE_DIRECTORY", vsPath);
+    // The ModLoader constructor calls the ModCompilationContext constructor.
+    // That constructor loads some VS DLLs. It loads them from
+    // GamePaths.Binaries, which is hardcoded to
+    // AppDomain.CurrentDomain.BaseDirectory, expecting that to be the
+    // VS installation directory. AppDomain.CurrentDomain.BaseDirectory can be
+    // set with `AppDomain.CurrentDomain.SetData` or `AppContext.SetData`.
+    // `AppContext.SetData` is preferred because it was introduced later.
+    AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", vsPath);
     ModLoader loader = new(api, [testModDir], server.progArgs.TraceLog);
     // Reset the AppDomain.CurrentDomain.BaseDirectory.
-    AppDomain.CurrentDomain.SetData("APP_CONTEXT_BASE_DIRECTORY", null);
+    AppContext.SetData("APP_CONTEXT_BASE_DIRECTORY", null);
 
     FieldInfo modLoaderField = api.GetType().GetField(
         "modLoader", BindingFlags.Instance | BindingFlags.NonPublic);
