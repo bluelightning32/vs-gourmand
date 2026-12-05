@@ -40,6 +40,6 @@ It can be difficult to find a working C# IDE for Linux. This mod was built using
 * Build debug package - ctrl+shift+B
 * Run VS with the mod in a debugger - F5 - first have to delete the C# Dev
   Tools binding (ctrl+K, ctrl+S) and use the system one instead.
-* Run all unit tests - ctrl+; ctrl+A
+* Run all unit tests - ctrl+; A
 * Debug unit test - click the debug link above a unit test method.
 * Code coverage report - click "Run Tests Coverage" button on the testing pane.
