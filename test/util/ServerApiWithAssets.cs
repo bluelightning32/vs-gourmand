@@ -70,10 +70,6 @@ static class ServerApiWithAssets {
       ServerMain.Logger = new NullLogger();
     }
 
-    Lang.ChangeLanguage("en");
-    Lang.AvailableLanguages.Add(Lang.CurrentLocale,
-                                new Util.FakeTranslationService());
-
     StartServerArgs serverArgs = new();
     string[] rawArgs = [];
     ServerProgramArgs programArgs = new();
