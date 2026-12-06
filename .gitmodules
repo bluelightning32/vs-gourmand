@@ -1,0 +1,4 @@
+[submodule "storytest"]
+	path = storytest
+	url = https://github.com/bluelightning32/storytest
+	branch = main
