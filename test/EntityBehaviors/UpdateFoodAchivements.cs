@@ -15,24 +15,18 @@ using Real = Gourmand;
 public class UpdateFoodAchievements {
   static UpdateFoodAchievements() {
     Real.GourmandSystem gourmand =
-        LoadAssets.ServerApi.ModLoader.GetModSystem<Real.GourmandSystem>();
-    gourmand.StartServerSide(LoadAssets.ServerApi);
+        LoadAssets.Api.ModLoader.GetModSystem<Real.GourmandSystem>();
+    gourmand.StartServerSide(LoadAssets.Api);
 
-    ServerWorldPlayerData fakeData =
-        ServerWorldPlayerData.CreateNew("fake-name", "fake-uid");
-    ServerPlayer player = new(LoadAssets.Server, fakeData);
-    ConnectedClient client =
-        new(1) { Player = player, FallbackPlayerName = "fake-name" };
-
-    FieldInfo clientField = player.GetType().GetField(
-        "client", BindingFlags.Instance | BindingFlags.NonPublic);
-    clientField.SetValue(player, client);
-    LoadAssets.Server.PlayersByUid.Add("fake-uid", player);
+    LoadAssets.Server.GetOrAddPlayer("fake-name", "fake-uid");
   }
 
   static private EntityPlayer CreateFakePlayer() {
-    EntityPlayer player = new() { Api = LoadAssets.Server.Api,
-                                  World = LoadAssets.Server, Code = "player" };
+    EntityPlayer player = new() {
+      Api = LoadAssets.Api,
+      World = LoadAssets.World,
+      Code = "player"
+    };
     player.WatchedAttributes.SetString("playerUID", "fake-uid");
     IServerPlayer serverPlayer = (IServerPlayer)player.Player;
     Assert.IsNotNull(serverPlayer.PlayerName);
@@ -42,7 +36,7 @@ public class UpdateFoodAchievements {
 
     EntityProperties properties =
         new() { Server = new([], []), Client = new([], []) };
-    player.Initialize(properties, LoadAssets.ServerApi, 0);
+    player.Initialize(properties, LoadAssets.Api, 0);
     player.SidedProperties.Behaviors = [behavior, health];
     health.Initialize(properties, JsonObject.FromJson("{}"));
 

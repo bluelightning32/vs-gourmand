@@ -1,3 +1,5 @@
+using Delightful.StoryTest;
+
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.Server;
@@ -12,29 +14,32 @@ public class LoadAssets {
   // This property is set by the test framework:
   // https://learn.microsoft.com/en-us/visualstudio/test/how-to-create-a-data-driven-unit-test?view=vs-2022#add-a-testcontext-to-the-test-class
   public TestContext TestContext { get; set; } = null!;
-  public static ServerMain Server { get; private set; } = null;
+  public static TestServer Server { get; private set; } = null;
 
-  public static ICoreServerAPI ServerApi => (ICoreServerAPI)Server.Api;
+  public static ICoreServerAPI Api => Server.Api;
+
+  public static IWorldAccessor World => Server.World;
 
   [AssemblyInitialize()]
   public static void AssemblyInitialize(TestContext _) {
-    Dictionary<AssetCategory, HashSet<string>> allow =
-        new() { [AssetCategory.itemtypes] =
-                    [
-                      "fruit.json", "firestarter.json", "fishfillet.json",
-                      "tongs.json", "vegetable.json",
-                      // Allow meatystew.topping to be loaded to prevent a
-                      // Gourmand warning during the unit tests.
-                      "jamhoneyportion.json", "honeyportion.json",
-                      // Allow meatystew.egg-base to be loaded to prevent
-                      // a Gourmand warning during the unit tests.
-                      "egg.json"
-                    ],
-                [AssetCategory.blocktypes] =
-                    ["bowl-meal.json", "egg.json", "mushroom.json", "pie.json"],
-                [AssetCategory.recipes] =
-                    ["leather.json", "meatystew.json", "vegetablestew.json"] };
-    Server = Util.ServerApiWithAssets.Create(allow);
+    ServerOptions options = new() {
+      AllowedItemFiles =
+          [
+            "fruit.json", "firestarter.json", "fishfillet.json", "tongs.json",
+            "vegetable.json",
+            // Allow meatystew.topping to be loaded to prevent a
+            // Gourmand warning during the unit tests.
+            "jamhoneyportion.json", "honeyportion.json",
+            // Allow meatystew.egg-base to be loaded to prevent
+            // a Gourmand warning during the unit tests.
+            "egg.json"
+          ],
+      AllowedBlockFiles =
+          ["bowl-meal.json", "egg.json", "mushroom.json", "pie.json"]
+    };
+    options.OtherAllowedAssetFiles[AssetCategory.recipes] =
+        ["leather.json", "meatystew.json", "vegetablestew.json"];
+    Server = new(options);
   }
 
   [AssemblyCleanup()]

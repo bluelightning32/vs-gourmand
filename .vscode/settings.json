@@ -2,5 +2,8 @@
   "dotnet-test-explorer.testProjectPath": "test/test.csproj",
   "dotnet-test-explorer.testArguments": "--settings:test.runsettings",
   "dotnet.unitTests.runSettingsPath": "test/test.runsettings",
-  "xml.format.maxLineWidth": 80
+  "xml.format.maxLineWidth": 80,
+  "csharp-dev-tools.solutionViewer.selectedWorkspaceSolutions": [
+    "gourmand.slnx"
+  ]
 }

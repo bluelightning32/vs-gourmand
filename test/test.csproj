@@ -51,7 +51,6 @@
     unit tests. -->
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 
-    <PackageReference Include="Mono.Cecil" />
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="Moq" />
@@ -76,25 +75,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../src/gourmand.csproj">
-      <Targets>Build</Targets>
-    </ProjectReference>
+    <ProjectReference Include="../src/gourmand.csproj" />
+    <ProjectReference Include="../storytest/src/storytest.csproj" />
     <ResourcesPath Include="../resources" />
   </ItemGroup>
-
-  <!--
-  Write the location of the resources source directory to the output directory.
-  The test will use this to find and validate the json files in the resources
-  directory.
-  -->
-  <Target Name="resourcespath" BeforeTargets="VSTest" Inputs="../resources/"
-    Outputs="$(OutputPath)resourcespath.txt">
-    <WriteLinesToFile
-      File="$(OutputPath)resourcespath.txt"
-      Lines="&quot;%(ResourcesPath.FullPath)&quot;"
-      Overwrite="true"
-      Encoding="Unicode" />
-  </Target>
 
   <!-- Copy the modinfo.json file to the output directory so that the project
   mod can be loaded from the test output directory. -->

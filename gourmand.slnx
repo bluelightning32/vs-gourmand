@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="src/gourmand.csproj" />
+  <Project Path="storytest/src/storytest.csproj" />
   <Project Path="test/test.csproj" />
   <Project Path="zip/zip.csproj" />
 </Solution>

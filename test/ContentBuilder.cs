@@ -74,11 +74,11 @@ public class ContentBuilder {
     Real.ContentBuilder builder = new([]);
     Block bowl = LoadAssets.GetBlock("game", "bowl-blue-meal");
     Assert.IsNotNull(bowl);
-    builder.Set(LoadAssets.Server, new ItemStack(bowl), 3);
+    builder.Set(LoadAssets.World, new ItemStack(bowl), 3);
     Assert.IsTrue(builder.PushValue(pineapple, 0, 5));
 
     var contents = Real.ContentBuilder.GetContents(
-        LoadAssets.Server, builder.GetItemStack(LoadAssets.Server));
+        LoadAssets.World, builder.GetItemStack(LoadAssets.World));
     Assert.HasCount(3, contents);
     Assert.Contains(pineapple, contents);
   }

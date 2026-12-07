@@ -1,3 +1,5 @@
+using Delightful.StoryTest;
+
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -11,23 +13,25 @@ public class ValidateJson {
 
   [TestMethod]
   public void Validate() {
-    string resources = Util.ServerApiWithAssets.GourmandResourcesPath;
-    Assert.IsNotNull(resources);
-    TestContext.WriteLine($"Json path: {resources}");
     int validated = 0;
-    foreach (string file in Directory.EnumerateFiles(
-                 resources, "*.json", SearchOption.AllDirectories)) {
-      try {
-        using StreamReader stream = File.OpenText(file);
-        using JsonTextReader reader = new(stream);
-        JToken.ReadFrom(reader);
-        string remaining = stream.ReadToEnd();
-        Assert.AreEqual("", remaining, $"Extra text at the end of {file}");
-      } catch (JsonException ex) {
-        Assert.Fail($"Validation failed for JSON file: {file}\n{ex}");
-      }
+    ServerOptions options = new();
+    foreach (string resources in options.ResolvePaths()) {
+      Assert.IsNotNull(resources);
+      TestContext.WriteLine($"Json path: {resources}");
+      foreach (string file in Directory.EnumerateFiles(
+                   resources, "*.json", SearchOption.AllDirectories)) {
+        try {
+          using StreamReader stream = File.OpenText(file);
+          using JsonTextReader reader = new(stream);
+          JToken.ReadFrom(reader);
+          string remaining = stream.ReadToEnd();
+          Assert.AreEqual("", remaining, $"Extra text at the end of {file}");
+        } catch (JsonException ex) {
+          Assert.Fail($"Validation failed for JSON file: {file}\n{ex}");
+        }
 
-      ++validated;
+        ++validated;
+      }
     }
 
     // Note, to run this test from the command line and see the log messages,
